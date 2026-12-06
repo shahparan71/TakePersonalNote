@@ -15,6 +15,12 @@ void main() {
 
   testWidgets('saves a folder name without stacking modal routes',
       (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetViewInsets);
+
     SharedPreferences.setMockInitialValues({
       'note_folders': ['Work'],
     });
@@ -44,6 +50,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit folder'));
     await tester.pumpAndSettle();
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byType(TextField).last).bottom,
+        lessThanOrEqualTo(500));
+
     await tester.enterText(find.byType(TextField).last, 'Projects');
     await tester.tap(find.widgetWithText(TextButton, 'Save'));
     await tester.pumpAndSettle();

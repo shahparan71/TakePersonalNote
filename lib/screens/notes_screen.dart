@@ -275,10 +275,16 @@ class _NotesScreenState extends State<NotesScreen> {
   void _showFolderOptions(String folder) {
     showModalBottomSheet<void>(
       context: context,
-      builder: (_) => _FolderOptionsSheet(
-        folder: folder,
-        onRename: (newName) => _renameFolder(folder, newName),
-        onDelete: () => _deleteFolder(folder),
+      isScrollControlled: true,
+      builder: (sheetContext) => AnimatedPadding(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheetContext).bottom),
+        child: _FolderOptionsSheet(
+          folder: folder,
+          onRename: (newName) => _renameFolder(folder, newName),
+          onDelete: () => _deleteFolder(folder),
+        ),
       ),
     );
   }
@@ -1305,12 +1311,16 @@ class _FolderOptionsSheetState extends State<_FolderOptionsSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
     return SheetSafeArea(
-      child: switch (_mode) {
-        _FolderSheetMode.options => _buildOptions(l10n),
-        _FolderSheetMode.edit => _buildEdit(l10n),
-        _FolderSheetMode.delete => _buildDeleteConfirmation(l10n),
-      },
+      includeNavBar: !keyboardVisible,
+      child: SingleChildScrollView(
+        child: switch (_mode) {
+          _FolderSheetMode.options => _buildOptions(l10n),
+          _FolderSheetMode.edit => _buildEdit(l10n),
+          _FolderSheetMode.delete => _buildDeleteConfirmation(l10n),
+        },
+      ),
     );
   }
 
