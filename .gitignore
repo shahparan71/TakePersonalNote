@@ -53,3 +53,4 @@ app.*.map.json
 /android/.kotlin/sessions/kotlin-compiler-16227497607633553955.salive
 /android/.kotlin/sessions/kotlin-compiler-8426955553558897230.salive
 /android/.kotlin/sessions/kotlin-compiler-1594917504813296157.salive
+/test/folder_provider_test.dart
