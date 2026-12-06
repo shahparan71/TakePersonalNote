@@ -60,6 +60,21 @@
   "newFolder": "New",
   "newFolderTitle": "New Folder",
   "folderNameHint": "Folder name",
+  "editFolder": "Edit folder",
+  "editFolderTitle": "Edit Folder",
+  "deleteFolder": "Delete folder",
+  "deleteFolderTitle": "Delete Folder?",
+  "deleteFolderConfirmation": "Delete \"{folderName}\"? Notes in this folder will move to All.",
+  "@deleteFolderConfirmation": {
+    "placeholders": {
+      "folderName": {
+        "type": "String"
+      }
+    }
+  },
+  "folderAlreadyExists": "A folder with that name already exists.",
+  "folderUpdateFailed": "Could not update the folder. Please try again.",
+  "save": "Save",
   "create": "Create",
   "moveToFolder": "Move to folder",
   "removeFromFolder": "Remove from folder",

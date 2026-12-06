@@ -176,6 +176,16 @@ class DatabaseService {
     );
   }
 
+  Future<void> renameCategoryInNotes(String oldCategory, String newCategory) async {
+    final db = await database;
+    await db.update(
+      'notes',
+      {'category': newCategory},
+      where: 'category = ?',
+      whereArgs: [oldCategory],
+    );
+  }
+
   Future<MyNote?> getNoteById(int id) async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query('notes', where: 'id = ?', whereArgs: [id]);

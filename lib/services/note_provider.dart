@@ -37,6 +37,20 @@ class NoteProvider with ChangeNotifier {
     _triggerSyncIfSignedIn();
   }
 
+  Future<void> clearCategoryFromNotes(String category) async {
+    await _dbService.clearCategoryFromNotes(category);
+    await PreferenceService().setNotesPendingDriveSync(true);
+    await fetchNotes();
+    _triggerSyncIfSignedIn();
+  }
+
+  Future<void> renameCategoryInNotes(String oldCategory, String newCategory) async {
+    await _dbService.renameCategoryInNotes(oldCategory, newCategory);
+    await PreferenceService().setNotesPendingDriveSync(true);
+    await fetchNotes();
+    _triggerSyncIfSignedIn();
+  }
+
   Future<void> archiveNote(MyNote note) async {
     final archivedNote = note.copyWith(isArchived: true, isPinned: false);
     await _dbService.updateNote(archivedNote);

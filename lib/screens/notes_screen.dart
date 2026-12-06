@@ -246,6 +246,7 @@ class _NotesScreenState extends State<NotesScreen> {
           setState(() => _selectedFolder = folder);
           _refreshNotes();
         },
+        onLongPress: folder == null ? null : () => _showFolderOptions(folder),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
@@ -267,6 +268,128 @@ class _NotesScreenState extends State<NotesScreen> {
         ),
       ),
     );
+  }
+
+  void _showFolderOptions(String folder) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SheetSafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.edit_outlined),
+              title: Text(AppLocalizations.of(context)!.editFolder),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _editFolder(folder);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline, color: Colors.red),
+              title: Text(
+                AppLocalizations.of(context)!.deleteFolder,
+                style: const TextStyle(color: Colors.red),
+              ),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _deleteFolder(folder);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editFolder(String folder) async {
+    final controller = TextEditingController(text: folder);
+    final newName = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(AppLocalizations.of(dialogContext)!.editFolderTitle),
+        content: TextField(
+          controller: controller,
+          decoration: InputDecoration(hintText: AppLocalizations.of(dialogContext)!.folderNameHint),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(AppLocalizations.of(dialogContext)!.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+            child: Text(AppLocalizations.of(dialogContext)!.save),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (newName == null || newName.isEmpty || newName == folder || !mounted) return;
+
+    final folders = Provider.of<FolderProvider>(context, listen: false);
+    if (folders.folders.contains(newName) && newName != folder) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.folderAlreadyExists)),
+      );
+      return;
+    }
+
+    try {
+      await Provider.of<NoteProvider>(context, listen: false).renameCategoryInNotes(folder, newName);
+      final renamed = await folders.renameFolder(folder, newName);
+      if (!renamed || !mounted) return;
+      if (_selectedFolder == folder) setState(() => _selectedFolder = newName);
+      _refreshNotes();
+    } on Exception catch (error) {
+      debugPrint('Failed to rename folder "$folder": $error');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.folderUpdateFailed)),
+        );
+      }
+    }
+  }
+
+  Future<void> _deleteFolder(String folder) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(AppLocalizations.of(dialogContext)!.deleteFolderTitle),
+        content: Text(AppLocalizations.of(dialogContext)!.deleteFolderConfirmation(folder)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(AppLocalizations.of(dialogContext)!.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(
+              AppLocalizations.of(dialogContext)!.delete,
+              style: const TextStyle(color: Colors.red),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final noteProvider = Provider.of<NoteProvider>(context, listen: false);
+    final folderProvider = Provider.of<FolderProvider>(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
+    final failureMessage = AppLocalizations.of(context)!.folderUpdateFailed;
+    try {
+      await noteProvider.clearCategoryFromNotes(folder);
+      await folderProvider.deleteFolder(folder);
+      if (!mounted) return;
+      if (_selectedFolder == folder) setState(() => _selectedFolder = null);
+      _refreshNotes();
+    } on Exception catch (error) {
+      debugPrint('Failed to delete folder "$folder": $error');
+      if (!mounted) return;
+      messenger.showSnackBar(SnackBar(content: Text(failureMessage)));
+    }
   }
 
   Widget _newFolderChip(AppPalette colors) {

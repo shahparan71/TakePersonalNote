@@ -198,6 +198,33 @@ class AppLocalizationsFr extends AppLocalizations {
   String get folderNameHint => 'Nom du dossier';
 
   @override
+  String get editFolder => 'Modifier le dossier';
+
+  @override
+  String get editFolderTitle => 'Modifier le dossier';
+
+  @override
+  String get deleteFolder => 'Supprimer le dossier';
+
+  @override
+  String get deleteFolderTitle => 'Supprimer le dossier ?';
+
+  @override
+  String deleteFolderConfirmation(String folderName) {
+    return 'Supprimer \"$folderName\" ? Les notes de ce dossier seront déplacées vers Tout.';
+  }
+
+  @override
+  String get folderAlreadyExists => 'Un dossier portant ce nom existe déjà.';
+
+  @override
+  String get folderUpdateFailed =>
+      'Impossible de mettre à jour le dossier. Veuillez réessayer.';
+
+  @override
+  String get save => 'Enregistrer';
+
+  @override
   String get create => 'Créer';
 
   @override

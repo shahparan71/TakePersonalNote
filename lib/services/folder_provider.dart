@@ -22,21 +22,26 @@ class FolderProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> renameFolder(String oldName, String newName) async {
+  Future<bool> renameFolder(String oldName, String newName) async {
     final trimmed = newName.trim();
-    if (trimmed.isEmpty || trimmed == oldName) return;
+    if (trimmed.isEmpty || trimmed == oldName || (_folders.contains(trimmed) && trimmed != oldName)) {
+      return false;
+    }
     final index = _folders.indexOf(oldName);
-    if (index == -1) return;
-    _folders = List.from(_folders)..[index] = trimmed;
+    if (index == -1) return false;
+    final updatedFolders = List<String>.from(_folders)..[index] = trimmed;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_foldersKey, _folders);
+    await prefs.setStringList(_foldersKey, updatedFolders);
+    _folders = updatedFolders;
     notifyListeners();
+    return true;
   }
 
   Future<void> deleteFolder(String name) async {
-    _folders = _folders.where((f) => f != name).toList();
+    final updatedFolders = _folders.where((f) => f != name).toList();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_foldersKey, _folders);
+    await prefs.setStringList(_foldersKey, updatedFolders);
+    _folders = updatedFolders;
     notifyListeners();
   }
 }

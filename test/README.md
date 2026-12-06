@@ -6,6 +6,7 @@ Unit, widget, and utility tests for Take Personal Note.
 |---|---|---|
 | `drive_sync_banner_test.dart` | Tests for Google Drive backup sync banner display conditions | [drive_sync_utils.dart](../lib/utils/drive_sync_utils.dart) |
 | `widget_test.dart` | Smoke test placeholder for widget tree | [lib/main.dart](../lib/main.dart) |
+| `folder_provider_test.dart` | Tests folder renaming and duplicate-name validation | [folder_provider.dart](../lib/services/folder_provider.dart) |
 
 ### Test rules
 - Run tests via `fvm flutter test`.

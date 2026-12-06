@@ -197,6 +197,33 @@ class AppLocalizationsEs extends AppLocalizations {
   String get folderNameHint => 'Nombre de carpeta';
 
   @override
+  String get editFolder => 'Editar carpeta';
+
+  @override
+  String get editFolderTitle => 'Editar carpeta';
+
+  @override
+  String get deleteFolder => 'Eliminar carpeta';
+
+  @override
+  String get deleteFolderTitle => '¿Eliminar carpeta?';
+
+  @override
+  String deleteFolderConfirmation(String folderName) {
+    return '¿Eliminar \"$folderName\"? Las notas de esta carpeta se moverán a Todo.';
+  }
+
+  @override
+  String get folderAlreadyExists => 'Ya existe una carpeta con ese nombre.';
+
+  @override
+  String get folderUpdateFailed =>
+      'No se pudo actualizar la carpeta. Inténtalo de nuevo.';
+
+  @override
+  String get save => 'Guardar';
+
+  @override
   String get create => 'Crear';
 
   @override

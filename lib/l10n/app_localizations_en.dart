@@ -197,6 +197,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get folderNameHint => 'Folder name';
 
   @override
+  String get editFolder => 'Edit folder';
+
+  @override
+  String get editFolderTitle => 'Edit Folder';
+
+  @override
+  String get deleteFolder => 'Delete folder';
+
+  @override
+  String get deleteFolderTitle => 'Delete Folder?';
+
+  @override
+  String deleteFolderConfirmation(String folderName) {
+    return 'Delete \"$folderName\"? Notes in this folder will move to All.';
+  }
+
+  @override
+  String get folderAlreadyExists => 'A folder with that name already exists.';
+
+  @override
+  String get folderUpdateFailed =>
+      'Could not update the folder. Please try again.';
+
+  @override
+  String get save => 'Save';
+
+  @override
   String get create => 'Create';
 
   @override

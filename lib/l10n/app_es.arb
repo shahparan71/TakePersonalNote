@@ -60,6 +60,21 @@
   "newFolder": "Nuevo",
   "newFolderTitle": "Nueva Carpeta",
   "folderNameHint": "Nombre de carpeta",
+  "editFolder": "Editar carpeta",
+  "editFolderTitle": "Editar carpeta",
+  "deleteFolder": "Eliminar carpeta",
+  "deleteFolderTitle": "¿Eliminar carpeta?",
+  "deleteFolderConfirmation": "¿Eliminar \"{folderName}\"? Las notas de esta carpeta se moverán a Todo.",
+  "@deleteFolderConfirmation": {
+    "placeholders": {
+      "folderName": {
+        "type": "String"
+      }
+    }
+  },
+  "folderAlreadyExists": "Ya existe una carpeta con ese nombre.",
+  "folderUpdateFailed": "No se pudo actualizar la carpeta. Inténtalo de nuevo.",
+  "save": "Guardar",
   "create": "Crear",
   "moveToFolder": "Mover a la carpeta",
   "removeFromFolder": "Eliminar de la carpeta",

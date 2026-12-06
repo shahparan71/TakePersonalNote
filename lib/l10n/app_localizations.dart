@@ -466,6 +466,54 @@ abstract class AppLocalizations {
   /// **'Folder name'**
   String get folderNameHint;
 
+  /// No description provided for @editFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit folder'**
+  String get editFolder;
+
+  /// No description provided for @editFolderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Folder'**
+  String get editFolderTitle;
+
+  /// No description provided for @deleteFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder'**
+  String get deleteFolder;
+
+  /// No description provided for @deleteFolderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Folder?'**
+  String get deleteFolderTitle;
+
+  /// No description provided for @deleteFolderConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{folderName}\"? Notes in this folder will move to All.'**
+  String deleteFolderConfirmation(String folderName);
+
+  /// No description provided for @folderAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A folder with that name already exists.'**
+  String get folderAlreadyExists;
+
+  /// No description provided for @folderUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the folder. Please try again.'**
+  String get folderUpdateFailed;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
   /// No description provided for @create.
   ///
   /// In en, this message translates to:

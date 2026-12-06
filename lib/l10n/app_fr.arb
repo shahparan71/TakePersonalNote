@@ -60,6 +60,21 @@
   "newFolder": "Nouveau",
   "newFolderTitle": "Nouveau Dossier",
   "folderNameHint": "Nom du dossier",
+  "editFolder": "Modifier le dossier",
+  "editFolderTitle": "Modifier le dossier",
+  "deleteFolder": "Supprimer le dossier",
+  "deleteFolderTitle": "Supprimer le dossier ?",
+  "deleteFolderConfirmation": "Supprimer \"{folderName}\" ? Les notes de ce dossier seront déplacées vers Tout.",
+  "@deleteFolderConfirmation": {
+    "placeholders": {
+      "folderName": {
+        "type": "String"
+      }
+    }
+  },
+  "folderAlreadyExists": "Un dossier portant ce nom existe déjà.",
+  "folderUpdateFailed": "Impossible de mettre à jour le dossier. Veuillez réessayer.",
+  "save": "Enregistrer",
   "create": "Créer",
   "moveToFolder": "Déplacer vers le dossier",
   "removeFromFolder": "Retirer du dossier",
