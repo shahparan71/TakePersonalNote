@@ -35,10 +35,18 @@ void main() {
   });
 
   test('preserves task checklist state through backup JSON', () {
-    final description = TaskChecklistUtils.serialize(const [
-      TaskChecklistItem(text: 'Pending item', isComplete: false),
-      TaskChecklistItem(text: 'Completed item', isComplete: true),
-    ]);
+    final description = TaskChecklistUtils.serialize(
+      const [
+        TaskChecklistItem(text: 'Pending item', isComplete: false),
+        TaskChecklistItem(
+          text: 'Normal text',
+          isComplete: false,
+          isChecklist: false,
+        ),
+        TaskChecklistItem(text: 'Completed item', isComplete: true),
+      ],
+      checklistMode: false,
+    );
     final task = Task(
       title: 'Checklist',
       description: description,
@@ -54,9 +62,15 @@ void main() {
 
     expect(restoredTask.description, description);
     expect(
-      TaskChecklistUtils.parse(restoredTask.description)!
-          .map((item) => item.isComplete),
-      [false, true],
+      TaskChecklistUtils.parse(restoredTask.description)!.map(
+        (item) => (item.text, item.isComplete, item.isChecklist),
+      ),
+      [
+        ('Pending item', false, true),
+        ('Normal text', false, false),
+        ('Completed item', true, true),
+      ],
     );
+    expect(TaskChecklistUtils.checklistMode(restoredTask.description), isFalse);
   });
 }

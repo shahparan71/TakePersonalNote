@@ -62,7 +62,68 @@ void main() {
     await tester.tap(find.byTooltip('Checklist mode'));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey<int>(0)), findsNothing);
-    expect(find.byType(TextField), findsOneWidget);
+    expect(find.byKey(const ValueKey<int>(0)), findsOneWidget);
+    expect(find.byKey(const ValueKey<int>(1)), findsOneWidget);
+    expect(find.byKey(const ValueKey<int>(2)), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(4));
+    expect(find.byTooltip('Done'), findsNWidgets(2));
+  });
+
+  testWidgets(
+      'normal mode retains checklist rows and backspace removes a marker',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.lightTheme,
+        home: const TaskEditScreen(
+          initialText: '- [ ] Keep this radio\n- [x] Keep this completed radio',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Checklist mode'));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Done'), findsOneWidget);
+    expect(find.byTooltip('Pending'), findsOneWidget);
+    expect(find.byKey(const ValueKey<int>(0)), findsOneWidget);
+    expect(find.byKey(const ValueKey<int>(1)), findsOneWidget);
+    expect(find.byKey(const ValueKey<int>(2)), findsOneWidget);
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey<int>(2)))
+          .textInputAction,
+      TextInputAction.newline,
+    );
+
+    final firstLine = find.byKey(const ValueKey<int>(0));
+    await tester.enterText(firstLine, 'Keep this radio');
+    final controller = tester.widget<TextField>(firstLine).controller!;
+    controller.selection = const TextSelection.collapsed(offset: 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pumpAndSettle();
+
+    expect(controller.text, 'Keep this radio');
+    expect(find.byTooltip('Done'), findsNothing);
+    expect(find.byTooltip('Pending'), findsOneWidget);
+    expect(find.byKey(const ValueKey<int>(0)), findsOneWidget);
+
+    final secondLine = find.byKey(const ValueKey<int>(1));
+    await tester.enterText(secondLine, 'X');
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(secondLine).controller!.text, isEmpty);
+    expect(find.byTooltip('Pending'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Pending'), findsNothing);
+
+    await tester.tap(find.byTooltip('Checklist mode'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Done'), findsNWidgets(3));
   });
 }

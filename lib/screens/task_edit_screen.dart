@@ -50,12 +50,14 @@ class _TaskChecklistLine {
     required this.id,
     required String text,
     required this.isComplete,
+    required this.isChecklist,
   }) : controller = TextEditingController(text: text);
 
   final int id;
   final TextEditingController controller;
   final FocusNode focusNode = FocusNode();
   bool isComplete;
+  bool isChecklist;
 
   void dispose() {
     controller.dispose();
@@ -91,11 +93,9 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
     final initialDescription =
         widget.task?.description ?? widget.initialText ?? '';
     final savedChecklist = TaskChecklistUtils.parse(initialDescription);
-    _isChecklistMode = savedChecklist != null;
+    _isChecklistMode = TaskChecklistUtils.checklistMode(initialDescription);
     _descController = TextEditingController(
-      text: savedChecklist == null
-          ? initialDescription
-          : savedChecklist.map((item) => item.text).join('\n'),
+      text: savedChecklist == null ? initialDescription : '',
     );
     if (savedChecklist != null) {
       _checklistLines.addAll(
@@ -103,6 +103,7 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
           (item) => _createChecklistLine(
             text: item.text,
             isComplete: item.isComplete,
+            isChecklist: item.isChecklist,
           ),
         ),
       );
@@ -160,67 +161,105 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
   _TaskChecklistLine _createChecklistLine({
     String text = '',
     bool isComplete = false,
+    bool isChecklist = true,
   }) {
     return _TaskChecklistLine(
       id: _nextChecklistLineId++,
       text: text,
       isComplete: isComplete,
+      isChecklist: isChecklist,
     );
   }
 
-  String get _plainDescription => _isChecklistMode
+  String get _plainDescription => _checklistLines.isNotEmpty
       ? _checklistLines.map((line) => line.controller.text).join('\n')
       : _descController.text;
 
-  String get _descriptionToSave => _isChecklistMode
+  String get _descriptionToSave => _checklistLines.isNotEmpty
       ? TaskChecklistUtils.serialize(
           _checklistLines.map(
             (line) => TaskChecklistItem(
               text: line.controller.text,
               isComplete: line.isComplete,
+              isChecklist: line.isChecklist,
             ),
           ),
+          checklistMode: _isChecklistMode,
         )
       : _descController.text;
 
   void _toggleChecklistMode() {
     if (_isChecklistMode) {
-      final text = _plainDescription;
-      final oldLines = List<_TaskChecklistLine>.from(_checklistLines);
+      _TaskChecklistLine? lineToFocus;
       setState(() {
-        _checklistLines.clear();
         _isChecklistMode = false;
-        _descController.value = TextEditingValue(
-          text: text,
-          selection: TextSelection.collapsed(offset: text.length),
-        );
         _selectedUrl = null;
+        if (_checklistLines.isNotEmpty) {
+          lineToFocus = _findOrAddInputLine(isChecklist: false);
+        }
       });
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        for (final line in oldLines) {
-          line.dispose();
+        if (!mounted) return;
+        if (lineToFocus != null) {
+          lineToFocus!.focusNode.requestFocus();
+        } else {
+          _descFocusNode.requestFocus();
         }
-        if (mounted) _descFocusNode.requestFocus();
       });
       return;
     }
 
-    final lines = _descController.text.replaceAll('\r\n', '\n').split('\n');
+    final oldLines = List<_TaskChecklistLine>.from(_checklistLines);
+    final convertExistingLines = _checklistLines.isEmpty ||
+        !_checklistLines.any((line) => line.isChecklist);
+    _TaskChecklistLine? lineToFocus;
+    final convertedTexts = convertExistingLines
+        ? _checklistLines.isEmpty
+            ? _descController.text.replaceAll('\r\n', '\n').split('\n')
+            : _checklistLines.map((line) => line.controller.text).toList()
+        : null;
+    if (convertExistingLines) _descController.clear();
     setState(() {
-      _checklistLines.addAll(lines.map((line) => _createChecklistLine(text: line)));
+      if (convertExistingLines) {
+        _checklistLines
+          ..clear()
+          ..addAll(
+              convertedTexts!.map((text) => _createChecklistLine(text: text)));
+      } else {
+        lineToFocus = _findOrAddInputLine(isChecklist: true);
+      }
       _isChecklistMode = true;
       _selectedUrl = null;
     });
     _descFocusNode.unfocus();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _checklistLines.isNotEmpty) {
-        _checklistLines.first.focusNode.requestFocus();
+      for (final line in oldLines) {
+        if (!_checklistLines.contains(line)) line.dispose();
       }
+      if (!mounted || _checklistLines.isEmpty) return;
+      (lineToFocus ?? _checklistLines.first).focusNode.requestFocus();
     });
   }
 
+  _TaskChecklistLine _findOrAddInputLine({required bool isChecklist}) {
+    if (_checklistLines.isNotEmpty &&
+        _checklistLines.last.isChecklist == isChecklist &&
+        !_checklistLines.last.isComplete &&
+        _checklistLines.last.controller.text.isEmpty) {
+      return _checklistLines.last;
+    }
+
+    final line = _createChecklistLine(isChecklist: isChecklist);
+    var insertIndex = _checklistLines.length;
+    final firstCompletedIndex =
+        _checklistLines.indexWhere((item) => item.isComplete);
+    if (firstCompletedIndex >= 0) insertIndex = firstCompletedIndex;
+    _checklistLines.insert(insertIndex, line);
+    return line;
+  }
+
   void _addChecklistLine(int afterIndex) {
-    final line = _createChecklistLine();
+    final line = _createChecklistLine(isChecklist: _isChecklistMode);
     setState(() {
       var insertIndex = afterIndex + 1;
       final firstCompletedIndex =
@@ -233,6 +272,26 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) line.focusNode.requestFocus();
     });
+  }
+
+  KeyEventResult _handleChecklistKey(
+    _TaskChecklistLine line,
+    KeyEvent event,
+  ) {
+    final selection = line.controller.selection;
+    if (event is KeyDownEvent &&
+        event.logicalKey == LogicalKeyboardKey.backspace &&
+        line.isChecklist &&
+        selection.isValid &&
+        selection.isCollapsed &&
+        selection.baseOffset == 0) {
+      setState(() {
+        line.isChecklist = false;
+        line.isComplete = false;
+      });
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
   }
 
   void _toggleChecklistLine(_TaskChecklistLine line) {
@@ -248,14 +307,29 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
   }
 
   void _clearDescription() {
-    if (!_isChecklistMode) {
+    if (_checklistLines.isEmpty) {
       _descController.clear();
       setState(() => _selectedUrl = null);
       return;
     }
 
     final oldLines = List<_TaskChecklistLine>.from(_checklistLines);
-    final nextLine = _createChecklistLine();
+    if (!_isChecklistMode) {
+      _descController.clear();
+      setState(() {
+        _checklistLines.clear();
+        _selectedUrl = null;
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final line in oldLines) {
+          line.dispose();
+        }
+        if (mounted) _descFocusNode.requestFocus();
+      });
+      return;
+    }
+
+    final nextLine = _createChecklistLine(isChecklist: true);
     setState(() {
       _checklistLines
         ..clear()
@@ -591,7 +665,7 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
             ),
           ),
           const Divider(height: 1, thickness: 0.5),
-          if (_isChecklistMode)
+          if (_checklistLines.isNotEmpty)
             _buildChecklistEditor(colors)
           else
             Padding(
@@ -654,65 +728,74 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
       children: [
         SizedBox(
           width: 36,
-          child: IconButton(
-            tooltip: line.isComplete
-                ? AppLocalizations.of(context)!.pending
-                : AppLocalizations.of(context)!.done,
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 40),
-            onPressed: () => _toggleChecklistLine(line),
-            icon: Icon(
-              line.isComplete
-                  ? Icons.check_circle
-                  : Icons.radio_button_unchecked,
-              color: line.isComplete
-                  ? const Color(0xFFF6C844)
-                  : colors.textSecondary,
-              size: 22,
-            ),
-          ),
+          child: line.isChecklist
+              ? IconButton(
+                  tooltip: line.isComplete
+                      ? AppLocalizations.of(context)!.pending
+                      : AppLocalizations.of(context)!.done,
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints:
+                      const BoxConstraints(minWidth: 32, minHeight: 40),
+                  onPressed: () => _toggleChecklistLine(line),
+                  icon: Icon(
+                    line.isComplete
+                        ? Icons.check_circle
+                        : Icons.radio_button_unchecked,
+                    color: line.isComplete
+                        ? const Color(0xFFF6C844)
+                        : colors.textSecondary,
+                    size: 22,
+                  ),
+                )
+              : null,
         ),
         Expanded(
-          child: TextField(
-            key: ValueKey<int>(line.id),
-            controller: line.controller,
-            focusNode: line.focusNode,
-            keyboardType: TextInputType.multiline,
-            textInputAction: TextInputAction.next,
-            minLines: 1,
-            maxLines: null,
-            decoration: InputDecoration(
-              hintText: line.controller.text.isEmpty
-                  ? AppLocalizations.of(context)!.whatNeedsToBeDone
-                  : null,
-              filled: false,
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              hintStyle:
-                  GoogleFonts.outfit(fontSize: 17, color: colors.textSecondary),
-              isDense: true,
-              contentPadding: const EdgeInsets.only(top: 7, bottom: 7),
+          child: Focus(
+            onKeyEvent: (_, event) => _handleChecklistKey(line, event),
+            child: TextField(
+              key: ValueKey<int>(line.id),
+              controller: line.controller,
+              focusNode: line.focusNode,
+              keyboardType: TextInputType.multiline,
+              textInputAction: line.isChecklist
+                  ? TextInputAction.next
+                  : TextInputAction.newline,
+              minLines: 1,
+              maxLines: null,
+              decoration: InputDecoration(
+                hintText: line.controller.text.isEmpty
+                    ? AppLocalizations.of(context)!.whatNeedsToBeDone
+                    : null,
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                hintStyle:
+                    GoogleFonts.outfit(fontSize: 17, color: colors.textSecondary),
+                isDense: true,
+                contentPadding: const EdgeInsets.only(top: 7, bottom: 7),
+              ),
+              style: GoogleFonts.outfit(
+                fontSize: 18,
+                height: 1.55,
+                color: line.isComplete
+                    ? colors.textSecondary
+                    : colors.textPrimary,
+                decoration: line.isComplete
+                    ? TextDecoration.lineThrough
+                    : TextDecoration.none,
+                decorationColor: colors.textSecondary,
+              ),
+              onChanged: (_) {
+                setState(() {});
+                _checkUrlInController(line.controller);
+              },
+              onTap: () => _checkUrlInController(line.controller),
+              onTapAlwaysCalled: true,
+              onSubmitted:
+                  line.isChecklist ? (_) => _addChecklistLine(index) : null,
             ),
-            style: GoogleFonts.outfit(
-              fontSize: 18,
-              height: 1.55,
-              color: line.isComplete
-                  ? colors.textSecondary
-                  : colors.textPrimary,
-              decoration: line.isComplete
-                  ? TextDecoration.lineThrough
-                  : TextDecoration.none,
-              decorationColor: colors.textSecondary,
-            ),
-            onChanged: (_) {
-              setState(() {});
-              _checkUrlInController(line.controller);
-            },
-            onTap: () => _checkUrlInController(line.controller),
-            onTapAlwaysCalled: true,
-            onSubmitted: (_) => _addChecklistLine(index),
           ),
         ),
       ],
@@ -722,13 +805,13 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
   Widget _buildUrlActionBar(AppPalette colors, String url) {
     final normalizedUrl = url.startsWith('http') ? url : 'https://$url';
     final platform = UrlUtils.identifyPlatform(normalizedUrl);
-    
+
     Color bgColor = colors.fabDark.withValues(alpha: 0.08);
     Color borderColor = colors.fabDark.withValues(alpha: 0.2);
     Color fgColor = colors.fabDark;
     FaIconData? faIconData;
     String label = 'Open in browser';
-    
+
     switch (platform) {
       case SocialPlatform.facebook:
         fgColor = const Color(0xFF1877F2);
@@ -773,11 +856,11 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
       case SocialPlatform.other:
         break;
     }
-    
+
     if (platform != SocialPlatform.other) {
       bgColor = fgColor.withValues(alpha: 0.10);
       borderColor = fgColor.withValues(alpha: 0.25);
-      
+
       if (fgColor == const Color(0xFF000000) && colors.scaffoldBg.computeLuminance() < 0.2) {
         fgColor = Colors.white;
       }
