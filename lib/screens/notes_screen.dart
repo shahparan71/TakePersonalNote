@@ -17,7 +17,7 @@ import 'package:take_personal_note/widgets/design_widgets.dart';
 import 'package:take_personal_note/widgets/sheet_safe_area.dart';
 import 'package:take_personal_note/widgets/syncing_indicator.dart';
 
-enum _FolderAction { edit, delete }
+enum _FolderSheetMode { options, edit, delete }
 
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key});
@@ -272,78 +272,36 @@ class _NotesScreenState extends State<NotesScreen> {
     );
   }
 
-  Future<void> _showFolderOptions(String folder) async {
-    final action = await showModalBottomSheet<_FolderAction>(
+  void _showFolderOptions(String folder) {
+    showModalBottomSheet<void>(
       context: context,
-      builder: (sheetContext) => SheetSafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.edit_outlined),
-              title: Text(AppLocalizations.of(sheetContext)!.editFolder),
-              onTap: () => Navigator.pop(sheetContext, _FolderAction.edit),
-            ),
-            ListTile(
-              leading: const Icon(Icons.delete_outline, color: Colors.red),
-              title: Text(
-                AppLocalizations.of(sheetContext)!.deleteFolder,
-                style: const TextStyle(color: Colors.red),
-              ),
-              onTap: () => Navigator.pop(sheetContext, _FolderAction.delete),
-            ),
-          ],
-        ),
+      builder: (_) => _FolderOptionsSheet(
+        folder: folder,
+        onRename: (newName) => _renameFolder(folder, newName),
+        onDelete: () => _deleteFolder(folder),
       ),
     );
-    if (!mounted) return;
-    if (action == _FolderAction.edit) {
-      await _editFolder(folder);
-    } else if (action == _FolderAction.delete) {
-      await _deleteFolder(folder);
-    }
   }
 
-  Future<void> _editFolder(String folder) async {
-    final controller = TextEditingController(text: folder);
-    final newName = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(dialogContext)!.editFolderTitle),
-        content: TextField(
-          controller: controller,
-          decoration: InputDecoration(hintText: AppLocalizations.of(dialogContext)!.folderNameHint),
-          autofocus: true,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(AppLocalizations.of(dialogContext)!.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
-            child: Text(AppLocalizations.of(dialogContext)!.save),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    if (newName == null || newName.isEmpty || newName == folder || !mounted) return;
+  Future<bool> _renameFolder(String folder, String newName) async {
+    if (newName == folder) return true;
 
     final folders = Provider.of<FolderProvider>(context, listen: false);
-    if (folders.folders.contains(newName) && newName != folder) {
+    if (folders.folders.contains(newName)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context)!.folderAlreadyExists)),
       );
-      return;
+      return false;
     }
 
     try {
       await Provider.of<NoteProvider>(context, listen: false).renameCategoryInNotes(folder, newName);
       final renamed = await folders.renameFolder(folder, newName);
-      if (!renamed || !mounted) return;
+      if (!renamed) return false;
+      if (!mounted) return true;
       if (_selectedFolder == folder) setState(() => _selectedFolder = newName);
       _refreshNotes();
+      return true;
     } on Exception catch (error) {
       debugPrint('Failed to rename folder "$folder": $error');
       if (mounted) {
@@ -351,32 +309,11 @@ class _NotesScreenState extends State<NotesScreen> {
           SnackBar(content: Text(AppLocalizations.of(context)!.folderUpdateFailed)),
         );
       }
+      return false;
     }
   }
 
-  Future<void> _deleteFolder(String folder) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(dialogContext)!.deleteFolderTitle),
-        content: Text(AppLocalizations.of(dialogContext)!.deleteFolderConfirmation(folder)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(AppLocalizations.of(dialogContext)!.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(
-              AppLocalizations.of(dialogContext)!.delete,
-              style: const TextStyle(color: Colors.red),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-
+  Future<bool> _deleteFolder(String folder) async {
     final noteProvider = Provider.of<NoteProvider>(context, listen: false);
     final folderProvider = Provider.of<FolderProvider>(context, listen: false);
     final messenger = ScaffoldMessenger.of(context);
@@ -384,13 +321,15 @@ class _NotesScreenState extends State<NotesScreen> {
     try {
       await noteProvider.clearCategoryFromNotes(folder);
       await folderProvider.deleteFolder(folder);
-      if (!mounted) return;
+      if (!mounted) return true;
       if (_selectedFolder == folder) setState(() => _selectedFolder = null);
       _refreshNotes();
+      return true;
     } on Exception catch (error) {
       debugPrint('Failed to delete folder "$folder": $error');
-      if (!mounted) return;
+      if (!mounted) return false;
       messenger.showSnackBar(SnackBar(content: Text(failureMessage)));
+      return false;
     }
   }
 
@@ -1302,6 +1241,170 @@ class _NotesScreenState extends State<NotesScreen> {
           },
         );
       },
+    );
+  }
+}
+
+class _FolderOptionsSheet extends StatefulWidget {
+  const _FolderOptionsSheet({
+    required this.folder,
+    required this.onRename,
+    required this.onDelete,
+  });
+
+  final String folder;
+  final Future<bool> Function(String newName) onRename;
+  final Future<bool> Function() onDelete;
+
+  @override
+  State<_FolderOptionsSheet> createState() => _FolderOptionsSheetState();
+}
+
+class _FolderOptionsSheetState extends State<_FolderOptionsSheet> {
+  late final TextEditingController _nameController;
+  _FolderSheetMode _mode = _FolderSheetMode.options;
+  bool _isWorking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.folder);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveFolder() async {
+    final newName = _nameController.text.trim();
+    if (newName.isEmpty || _isWorking) return;
+    setState(() => _isWorking = true);
+    final saved = await widget.onRename(newName);
+    if (!mounted) return;
+    if (saved) {
+      Navigator.pop(context);
+    } else {
+      setState(() => _isWorking = false);
+    }
+  }
+
+  Future<void> _deleteFolder() async {
+    if (_isWorking) return;
+    setState(() => _isWorking = true);
+    final deleted = await widget.onDelete();
+    if (!mounted) return;
+    if (deleted) {
+      Navigator.pop(context);
+    } else {
+      setState(() => _isWorking = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SheetSafeArea(
+      child: switch (_mode) {
+        _FolderSheetMode.options => _buildOptions(l10n),
+        _FolderSheetMode.edit => _buildEdit(l10n),
+        _FolderSheetMode.delete => _buildDeleteConfirmation(l10n),
+      },
+    );
+  }
+
+  Widget _buildOptions(AppLocalizations l10n) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ListTile(
+          leading: const Icon(Icons.edit_outlined),
+          title: Text(l10n.editFolder),
+          onTap: () => setState(() => _mode = _FolderSheetMode.edit),
+        ),
+        ListTile(
+          leading: const Icon(Icons.delete_outline, color: Colors.red),
+          title: Text(l10n.deleteFolder, style: const TextStyle(color: Colors.red)),
+          onTap: () => setState(() => _mode = _FolderSheetMode.delete),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEdit(AppLocalizations l10n) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ListTile(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: _isWorking ? null : () => setState(() => _mode = _FolderSheetMode.options),
+          ),
+          title: Text(l10n.editFolderTitle),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: TextField(
+            controller: _nameController,
+            decoration: InputDecoration(hintText: l10n.folderNameHint),
+            autofocus: true,
+            onChanged: (_) => setState(() {}),
+            onSubmitted: (_) => _saveFolder(),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: _isWorking ? null : () => Navigator.pop(context),
+                child: Text(l10n.cancel),
+              ),
+              TextButton(
+                onPressed: _isWorking || _nameController.text.trim().isEmpty ? null : _saveFolder,
+                child: Text(l10n.save),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDeleteConfirmation(AppLocalizations l10n) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ListTile(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: _isWorking ? null : () => setState(() => _mode = _FolderSheetMode.options),
+          ),
+          title: Text(l10n.deleteFolderTitle),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(l10n.deleteFolderConfirmation(widget.folder)),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: _isWorking ? null : () => setState(() => _mode = _FolderSheetMode.options),
+                child: Text(l10n.cancel),
+              ),
+              TextButton(
+                onPressed: _isWorking ? null : _deleteFolder,
+                child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
