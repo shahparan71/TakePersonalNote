@@ -13,6 +13,7 @@ import '../widgets/design_widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/date_utils.dart';
 import '../utils/url_utils.dart';
+import '../utils/task_checklist_utils.dart';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -44,9 +45,30 @@ class TaskEditScreen extends StatefulWidget {
   State<TaskEditScreen> createState() => _TaskEditScreenState();
 }
 
+class _TaskChecklistLine {
+  _TaskChecklistLine({
+    required this.id,
+    required String text,
+    required this.isComplete,
+  }) : controller = TextEditingController(text: text);
+
+  final int id;
+  final TextEditingController controller;
+  final FocusNode focusNode = FocusNode();
+  bool isComplete;
+
+  void dispose() {
+    controller.dispose();
+    focusNode.dispose();
+  }
+}
+
 class _TaskEditScreenState extends State<TaskEditScreen> {
   late TextEditingController _descController;
   final FocusNode _descFocusNode = FocusNode();
+  final List<_TaskChecklistLine> _checklistLines = [];
+  int _nextChecklistLineId = 0;
+  bool _isChecklistMode = false;
   DateTime? _reminderTime;
   bool _isRecurring = false;
   RecurringInterval _recurringInterval = RecurringInterval.none;
@@ -66,9 +88,25 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
   @override
   void initState() {
     super.initState();
+    final initialDescription =
+        widget.task?.description ?? widget.initialText ?? '';
+    final savedChecklist = TaskChecklistUtils.parse(initialDescription);
+    _isChecklistMode = savedChecklist != null;
     _descController = TextEditingController(
-      text: widget.task?.description ?? widget.initialText ?? '',
+      text: savedChecklist == null
+          ? initialDescription
+          : savedChecklist.map((item) => item.text).join('\n'),
     );
+    if (savedChecklist != null) {
+      _checklistLines.addAll(
+        savedChecklist.map(
+          (item) => _createChecklistLine(
+            text: item.text,
+            isComplete: item.isComplete,
+          ),
+        ),
+      );
+    }
     _reminderTime = widget.task?.reminderTime;
     _isRecurring = widget.task?.isRecurring ?? false;
     _recurringInterval =
@@ -78,7 +116,7 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
     if (_isRecurring && _recurringInterval == RecurringInterval.none) {
       _recurringInterval = RecurringInterval.daily;
     }
-    _initialDescription = _descController.text;
+    _initialDescription = initialDescription;
     _initialReminderTime = _reminderTime;
     _initialIsRecurring = _isRecurring;
     _initialRecurringInterval = _recurringInterval;
@@ -93,6 +131,9 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
     _descController.removeListener(_onTextChanged);
     _descController.dispose();
     _descFocusNode.dispose();
+    for (final line in _checklistLines) {
+      line.dispose();
+    }
     super.dispose();
   }
 
@@ -105,11 +146,128 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
   }
 
   void _checkUrlInSelection() {
-    final sel = _descController.selection;
-    final url = _urlInSelection(_descController.text, sel);
+    _checkUrlInController(_descController);
+  }
+
+  void _checkUrlInController(TextEditingController controller) {
+    final sel = controller.selection;
+    final url = _urlInSelection(controller.text, sel);
     if (url != _selectedUrl) {
       setState(() => _selectedUrl = url);
     }
+  }
+
+  _TaskChecklistLine _createChecklistLine({
+    String text = '',
+    bool isComplete = false,
+  }) {
+    return _TaskChecklistLine(
+      id: _nextChecklistLineId++,
+      text: text,
+      isComplete: isComplete,
+    );
+  }
+
+  String get _plainDescription => _isChecklistMode
+      ? _checklistLines.map((line) => line.controller.text).join('\n')
+      : _descController.text;
+
+  String get _descriptionToSave => _isChecklistMode
+      ? TaskChecklistUtils.serialize(
+          _checklistLines.map(
+            (line) => TaskChecklistItem(
+              text: line.controller.text,
+              isComplete: line.isComplete,
+            ),
+          ),
+        )
+      : _descController.text;
+
+  void _toggleChecklistMode() {
+    if (_isChecklistMode) {
+      final text = _plainDescription;
+      final oldLines = List<_TaskChecklistLine>.from(_checklistLines);
+      setState(() {
+        _checklistLines.clear();
+        _isChecklistMode = false;
+        _descController.value = TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
+        );
+        _selectedUrl = null;
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final line in oldLines) {
+          line.dispose();
+        }
+        if (mounted) _descFocusNode.requestFocus();
+      });
+      return;
+    }
+
+    final lines = _descController.text.replaceAll('\r\n', '\n').split('\n');
+    setState(() {
+      _checklistLines.addAll(lines.map((line) => _createChecklistLine(text: line)));
+      _isChecklistMode = true;
+      _selectedUrl = null;
+    });
+    _descFocusNode.unfocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _checklistLines.isNotEmpty) {
+        _checklistLines.first.focusNode.requestFocus();
+      }
+    });
+  }
+
+  void _addChecklistLine(int afterIndex) {
+    final line = _createChecklistLine();
+    setState(() {
+      var insertIndex = afterIndex + 1;
+      final firstCompletedIndex =
+          _checklistLines.indexWhere((item) => item.isComplete);
+      if (firstCompletedIndex >= 0 && insertIndex > firstCompletedIndex) {
+        insertIndex = firstCompletedIndex;
+      }
+      _checklistLines.insert(insertIndex, line);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) line.focusNode.requestFocus();
+    });
+  }
+
+  void _toggleChecklistLine(_TaskChecklistLine line) {
+    setState(() {
+      line.isComplete = !line.isComplete;
+      final pending = _checklistLines.where((item) => !item.isComplete).toList();
+      final completed = _checklistLines.where((item) => item.isComplete).toList();
+      _checklistLines
+        ..clear()
+        ..addAll(pending)
+        ..addAll(completed);
+    });
+  }
+
+  void _clearDescription() {
+    if (!_isChecklistMode) {
+      _descController.clear();
+      setState(() => _selectedUrl = null);
+      return;
+    }
+
+    final oldLines = List<_TaskChecklistLine>.from(_checklistLines);
+    final nextLine = _createChecklistLine();
+    setState(() {
+      _checklistLines
+        ..clear()
+        ..add(nextLine);
+      _selectedUrl = null;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final line in oldLines) {
+        line.dispose();
+      }
+      if (mounted) nextLine.focusNode.requestFocus();
+    });
   }
 
   // -------------------------------------------------------------------------
@@ -143,7 +301,9 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
 
   /// Saves the task without navigating away. Returns true if saved.
   Future<bool> _saveTaskOnly() async {
-    if (_descController.text.trim().isEmpty) return false;
+    final descriptionToSave = _descriptionToSave;
+    final plainDescription = _plainDescription;
+    if (plainDescription.trim().isEmpty) return false;
     if (_isSaving) return false;
     if (widget.task != null && !_hasTaskChanges) return false;
     setState(() => _isSaving = true);
@@ -151,7 +311,7 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
     final provider = Provider.of<TaskProvider>(context, listen: false);
     final now = DateTime.now();
 
-    String generatedTitle = _descController.text.trim();
+    String generatedTitle = plainDescription.trim();
     if (generatedTitle.contains('\n')) {
       generatedTitle = generatedTitle.split('\n').first;
     }
@@ -167,7 +327,7 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
             ))
         .copyWith(
       title: generatedTitle,
-      description: _descController.text,
+      description: descriptionToSave,
       priority: widget.task?.priority ?? TaskPriority.low,
       reminderTime: _reminderTime,
       isRecurring: _reminderTime == null ? false : _isRecurring,
@@ -196,7 +356,7 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
   }
 
   bool get _hasTaskChanges =>
-      _descController.text != _initialDescription ||
+      _descriptionToSave != _initialDescription ||
       _reminderTime != _initialReminderTime ||
       _isRecurring != _initialIsRecurring ||
       _recurringInterval != _initialRecurringInterval ||
@@ -234,7 +394,7 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final charCount = _descController.text.length;
+    final charCount = _plainDescription.length;
 
     return PopScope(
       canPop: false,
@@ -358,19 +518,21 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
   }
 
   Widget _buildTextInputCard(AppPalette colors) {
+    final hasDescriptionFocus = _descFocusNode.hasFocus ||
+        _checklistLines.any((line) => line.focusNode.hasFocus);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
         color: colors.cardSurface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: _descFocusNode.hasFocus
+          color: hasDescriptionFocus
               ? colors.fabDark.withValues(alpha: 0.5)
               : colors.border,
-          width: _descFocusNode.hasFocus ? 1.5 : 1.0,
+          width: hasDescriptionFocus ? 1.5 : 1.0,
         ),
         boxShadow: [
-          if (_descFocusNode.hasFocus)
+          if (hasDescriptionFocus)
             BoxShadow(
               color: colors.fabDark.withValues(alpha: 0.08),
               blurRadius: 12,
@@ -390,21 +552,36 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
                 Icon(Icons.edit_note_rounded,
                     size: 18, color: colors.textSecondary),
                 const SizedBox(width: 6),
-                Text(
-                  'Task description',
-                  style: GoogleFonts.outfit(
-                      fontSize: 12,
-                      color: colors.textSecondary,
-                      fontWeight: FontWeight.w500),
+                Expanded(
+                  child: Text(
+                    'Task description',
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.outfit(
+                        fontSize: 12,
+                        color: colors.textSecondary,
+                        fontWeight: FontWeight.w500),
+                  ),
                 ),
-                const Spacer(),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                  padding: EdgeInsets.zero,
+                  tooltip: AppLocalizations.of(context)!.checklistMode,
+                  onPressed: _toggleChecklistMode,
+                  icon: Icon(
+                    _isChecklistMode
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    color: _isChecklistMode
+                        ? const Color(0xFFF6C844)
+                        : colors.textSecondary,
+                    size: 20,
+                  ),
+                ),
                 // Clear button
-                if (_descController.text.isNotEmpty)
+                if (_plainDescription.isNotEmpty)
                   GestureDetector(
-                    onTap: () {
-                      _descController.clear();
-                      setState(() => _selectedUrl = null);
-                    },
+                    onTap: _clearDescription,
                     child: Icon(Icons.close_rounded,
                         size: 16,
                         color:
@@ -414,42 +591,131 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
             ),
           ),
           const Divider(height: 1, thickness: 0.5),
-          // ── Text field ──
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
-            child: TextField(
-              controller: _descController,
-              focusNode: _descFocusNode,
-              autofocus: widget.task == null,
-              decoration: InputDecoration(
-                hintText:
-                    AppLocalizations.of(context)!.whatNeedsToBeDone,
-                filled: false,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                hintStyle: GoogleFonts.outfit(
-                    fontSize: 17, color: colors.textSecondary),
-                isDense: true,
-                contentPadding: EdgeInsets.zero,
+          if (_isChecklistMode)
+            _buildChecklistEditor(colors)
+          else
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+              child: TextField(
+                controller: _descController,
+                focusNode: _descFocusNode,
+                autofocus: widget.task == null,
+                decoration: InputDecoration(
+                  hintText:
+                      AppLocalizations.of(context)!.whatNeedsToBeDone,
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  hintStyle: GoogleFonts.outfit(
+                      fontSize: 17, color: colors.textSecondary),
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
+                ),
+                style: GoogleFonts.outfit(
+                    fontSize: 18,
+                    height: 1.55,
+                    color: colors.textPrimary),
+                maxLines: null,
+                minLines: 5,
+                onChanged: (_) {
+                  setState(() {});
+                  _checkUrlInSelection();
+                },
+                onTap: _checkUrlInSelection,
+                onTapAlwaysCalled: true,
               ),
-              style: GoogleFonts.outfit(
-                  fontSize: 18,
-                  height: 1.55,
-                  color: colors.textPrimary),
-              maxLines: null,
-              minLines: 5,
-              onChanged: (_) {
-                setState(() {}); // rebuild to update char counter & clear btn
-                _checkUrlInSelection();
-              },
-              onTap: _checkUrlInSelection,
-              // Detect selection changes for URL action bar
-              onTapAlwaysCalled: true,
             ),
-          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildChecklistEditor(AppPalette colors) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 8, 14, 14),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var index = 0; index < _checklistLines.length; index++)
+            _buildChecklistLine(_checklistLines[index], index, colors),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChecklistLine(
+    _TaskChecklistLine line,
+    int index,
+    AppPalette colors,
+  ) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 36,
+          child: IconButton(
+            tooltip: line.isComplete
+                ? AppLocalizations.of(context)!.pending
+                : AppLocalizations.of(context)!.done,
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 40),
+            onPressed: () => _toggleChecklistLine(line),
+            icon: Icon(
+              line.isComplete
+                  ? Icons.check_circle
+                  : Icons.radio_button_unchecked,
+              color: line.isComplete
+                  ? const Color(0xFFF6C844)
+                  : colors.textSecondary,
+              size: 22,
+            ),
+          ),
+        ),
+        Expanded(
+          child: TextField(
+            key: ValueKey<int>(line.id),
+            controller: line.controller,
+            focusNode: line.focusNode,
+            keyboardType: TextInputType.multiline,
+            textInputAction: TextInputAction.next,
+            minLines: 1,
+            maxLines: null,
+            decoration: InputDecoration(
+              hintText: line.controller.text.isEmpty
+                  ? AppLocalizations.of(context)!.whatNeedsToBeDone
+                  : null,
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              hintStyle:
+                  GoogleFonts.outfit(fontSize: 17, color: colors.textSecondary),
+              isDense: true,
+              contentPadding: const EdgeInsets.only(top: 7, bottom: 7),
+            ),
+            style: GoogleFonts.outfit(
+              fontSize: 18,
+              height: 1.55,
+              color: line.isComplete
+                  ? colors.textSecondary
+                  : colors.textPrimary,
+              decoration: line.isComplete
+                  ? TextDecoration.lineThrough
+                  : TextDecoration.none,
+              decorationColor: colors.textSecondary,
+            ),
+            onChanged: (_) {
+              setState(() {});
+              _checkUrlInController(line.controller);
+            },
+            onTap: () => _checkUrlInController(line.controller),
+            onTapAlwaysCalled: true,
+            onSubmitted: (_) => _addChecklistLine(index),
+          ),
+        ),
+      ],
     );
   }
 

@@ -74,6 +74,7 @@
   },
   "folderAlreadyExists": "Un dossier portant ce nom existe déjà.",
   "folderUpdateFailed": "Impossible de mettre à jour le dossier. Veuillez réessayer.",
+  "checklistMode": "Mode liste de contrôle",
   "save": "Enregistrer",
   "create": "Créer",
   "moveToFolder": "Déplacer vers le dossier",

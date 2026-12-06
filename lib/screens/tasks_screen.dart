@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:take_personal_note/services/task_provider.dart';
 import 'package:take_personal_note/utils/date_utils.dart';
+import 'package:take_personal_note/utils/task_checklist_utils.dart';
 import 'package:take_personal_note/widgets/delete_animation_dialog.dart';
 import 'package:take_personal_note/widgets/sheet_safe_area.dart';
 import 'package:take_personal_note/widgets/design_widgets.dart';
@@ -157,6 +158,7 @@ class _TasksScreenState extends State<TasksScreen> {
     final isCompleted = task.status == NoteTaskStatus.completed;
     final priorityColor = _priorityColor(task.priority);
     final colors = context.appColors;
+    final description = TaskChecklistUtils.plainText(task.description);
 
     final bool isSelected = _selectedTaskIds.contains(task.id);
 
@@ -224,9 +226,9 @@ class _TasksScreenState extends State<TasksScreen> {
                           color: isCompleted ? Colors.grey : Colors.black87,
                         ),
                       ),
-                      if (task.description.isNotEmpty)
+                      if (description.isNotEmpty)
                         Text(
-                          task.description,
+                          description,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(

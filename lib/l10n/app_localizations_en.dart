@@ -221,6 +221,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not update the folder. Please try again.';
 
   @override
+  String get checklistMode => 'Checklist mode';
+
+  @override
   String get save => 'Save';
 
   @override

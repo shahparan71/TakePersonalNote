@@ -221,6 +221,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo actualizar la carpeta. Inténtalo de nuevo.';
 
   @override
+  String get checklistMode => 'Modo lista de verificación';
+
+  @override
   String get save => 'Guardar';
 
   @override

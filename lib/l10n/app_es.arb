@@ -74,6 +74,7 @@
   },
   "folderAlreadyExists": "Ya existe una carpeta con ese nombre.",
   "folderUpdateFailed": "No se pudo actualizar la carpeta. Inténtalo de nuevo.",
+  "checklistMode": "Modo lista de verificación",
   "save": "Guardar",
   "create": "Crear",
   "moveToFolder": "Mover a la carpeta",

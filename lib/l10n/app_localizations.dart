@@ -508,6 +508,12 @@ abstract class AppLocalizations {
   /// **'Could not update the folder. Please try again.'**
   String get folderUpdateFailed;
 
+  /// No description provided for @checklistMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist mode'**
+  String get checklistMode;
+
   /// No description provided for @save.
   ///
   /// In en, this message translates to:
