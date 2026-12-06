@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:take_personal_note/l10n/app_localizations.dart';
 import 'package:take_personal_note/screens/task_edit_screen.dart';
@@ -35,6 +36,11 @@ void main() {
     expect(firstLine, findsOneWidget);
     expect(secondLine, findsOneWidget);
 
+    await tester.enterText(secondLine, 'Second line');
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(secondLine).controller!.text, 'Second lin');
+
     await tester.tap(find.byTooltip('Done').first);
     await tester.pumpAndSettle();
 
@@ -52,5 +58,11 @@ void main() {
     expect(find.byKey(const ValueKey<int>(2)), findsOneWidget);
     expect(find.byKey(const ValueKey<int>(0)), findsOneWidget);
     expect(find.byKey(const ValueKey<int>(1)), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Checklist mode'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey<int>(0)), findsNothing);
+    expect(find.byType(TextField), findsOneWidget);
   });
 }
