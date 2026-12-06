@@ -281,15 +281,46 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
     final selection = line.controller.selection;
     if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.backspace &&
-        line.isChecklist &&
         selection.isValid &&
         selection.isCollapsed &&
         selection.baseOffset == 0) {
-      setState(() {
-        line.isChecklist = false;
-        line.isComplete = false;
-      });
-      return KeyEventResult.handled;
+      if (line.isChecklist) {
+        setState(() {
+          line.isChecklist = false;
+          line.isComplete = false;
+        });
+        return KeyEventResult.handled;
+      }
+
+      if (line.controller.text.isEmpty) {
+        final lineIndex = _checklistLines.indexOf(line);
+        if (lineIndex < 0) return KeyEventResult.ignored;
+        final focusIndex = lineIndex > 0
+            ? lineIndex - 1
+            : _checklistLines.length > 1
+                ? 1
+                : -1;
+        final focusLine =
+            focusIndex >= 0 ? _checklistLines[focusIndex] : null;
+
+        setState(() {
+          _checklistLines.removeAt(lineIndex);
+          if (_checklistLines.isEmpty) _isChecklistMode = false;
+        });
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          line.dispose();
+          if (!mounted) return;
+          if (focusLine == null) {
+            _descFocusNode.requestFocus();
+          } else {
+            focusLine.controller.selection = TextSelection.collapsed(
+              offset: focusLine.controller.text.length,
+            );
+            focusLine.focusNode.requestFocus();
+          }
+        });
+        return KeyEventResult.handled;
+      }
     }
     return KeyEventResult.ignored;
   }

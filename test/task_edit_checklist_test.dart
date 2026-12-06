@@ -91,7 +91,8 @@ void main() {
     expect(find.byTooltip('Pending'), findsOneWidget);
     expect(find.byKey(const ValueKey<int>(0)), findsOneWidget);
     expect(find.byKey(const ValueKey<int>(1)), findsOneWidget);
-    expect(find.byKey(const ValueKey<int>(2)), findsOneWidget);
+    final emptyNormalLine = find.byKey(const ValueKey<int>(2));
+    expect(emptyNormalLine, findsOneWidget);
     expect(
       tester
           .widget<TextField>(find.byKey(const ValueKey<int>(2)))
@@ -99,7 +100,13 @@ void main() {
       TextInputAction.newline,
     );
 
+    await tester.tap(emptyNormalLine);
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pumpAndSettle();
+    expect(emptyNormalLine, findsNothing);
+
     final firstLine = find.byKey(const ValueKey<int>(0));
+    expect(tester.widget<TextField>(firstLine).focusNode!.hasFocus, isTrue);
     await tester.enterText(firstLine, 'Keep this radio');
     final controller = tester.widget<TextField>(firstLine).controller!;
     controller.selection = const TextSelection.collapsed(offset: 0);
@@ -124,6 +131,6 @@ void main() {
 
     await tester.tap(find.byTooltip('Checklist mode'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Done'), findsNWidgets(3));
+    expect(find.byTooltip('Done'), findsNWidgets(2));
   });
 }
