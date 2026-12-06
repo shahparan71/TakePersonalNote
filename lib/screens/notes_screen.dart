@@ -17,6 +17,8 @@ import 'package:take_personal_note/widgets/design_widgets.dart';
 import 'package:take_personal_note/widgets/sheet_safe_area.dart';
 import 'package:take_personal_note/widgets/syncing_indicator.dart';
 
+enum _FolderAction { edit, delete }
+
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key});
 
@@ -270,8 +272,8 @@ class _NotesScreenState extends State<NotesScreen> {
     );
   }
 
-  void _showFolderOptions(String folder) {
-    showModalBottomSheet<void>(
+  Future<void> _showFolderOptions(String folder) async {
+    final action = await showModalBottomSheet<_FolderAction>(
       context: context,
       builder: (sheetContext) => SheetSafeArea(
         child: Column(
@@ -279,27 +281,27 @@ class _NotesScreenState extends State<NotesScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.edit_outlined),
-              title: Text(AppLocalizations.of(context)!.editFolder),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                _editFolder(folder);
-              },
+              title: Text(AppLocalizations.of(sheetContext)!.editFolder),
+              onTap: () => Navigator.pop(sheetContext, _FolderAction.edit),
             ),
             ListTile(
               leading: const Icon(Icons.delete_outline, color: Colors.red),
               title: Text(
-                AppLocalizations.of(context)!.deleteFolder,
+                AppLocalizations.of(sheetContext)!.deleteFolder,
                 style: const TextStyle(color: Colors.red),
               ),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                _deleteFolder(folder);
-              },
+              onTap: () => Navigator.pop(sheetContext, _FolderAction.delete),
             ),
           ],
         ),
       ),
     );
+    if (!mounted) return;
+    if (action == _FolderAction.edit) {
+      await _editFolder(folder);
+    } else if (action == _FolderAction.delete) {
+      await _deleteFolder(folder);
+    }
   }
 
   Future<void> _editFolder(String folder) async {
