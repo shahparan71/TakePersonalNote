@@ -485,6 +485,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get asTask => 'AS TASK';
 
   @override
+  String get noteAdded => 'Note added';
+
+  @override
+  String get noteUpdated => 'Note updated';
+
+  @override
+  String get notesUpdated => 'Notes updated';
+
+  @override
+  String get taskAdded => 'Task added';
+
+  @override
+  String get taskUpdated => 'Task updated';
+
+  @override
   String get noteDeleted => 'Note deleted';
 
   @override

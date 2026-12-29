@@ -204,12 +204,21 @@ class _TasksScreenState extends State<TasksScreen> {
                 Checkbox(
                   value: isCompleted,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                  onChanged: (val) {
+                  onChanged: (val) async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final palette = context.appColors;
+                    final taskUpdatedMessage = AppLocalizations.of(context)!.taskUpdated;
                     final updated = task.copyWith(
                       status: val == true ? NoteTaskStatus.completed : NoteTaskStatus.pending,
                       updatedAt: DateTime.now(),
                     );
-                    Provider.of<TaskProvider>(context, listen: false).updateTask(updated);
+                    await Provider.of<TaskProvider>(context, listen: false).updateTask(updated);
+                    AppSnackBar.showWithMessenger(
+                      messenger,
+                      message: taskUpdatedMessage,
+                      type: AppSnackBarType.success,
+                      palette: palette,
+                    );
                   },
                 ),
                 Container(width: 3, height: 40, decoration: BoxDecoration(color: priorityColor, borderRadius: BorderRadius.circular(2))),

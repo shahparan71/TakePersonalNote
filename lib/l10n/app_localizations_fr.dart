@@ -485,6 +485,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get asTask => 'COMME TÂCHE';
 
   @override
+  String get noteAdded => 'Note ajoutée';
+
+  @override
+  String get noteUpdated => 'Note mise à jour';
+
+  @override
+  String get notesUpdated => 'Notes mises à jour';
+
+  @override
+  String get taskAdded => 'Tâche ajoutée';
+
+  @override
+  String get taskUpdated => 'Tâche mise à jour';
+
+  @override
   String get noteDeleted => 'Note supprimée';
 
   @override

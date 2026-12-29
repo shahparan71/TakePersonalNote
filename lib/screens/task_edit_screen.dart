@@ -383,11 +383,30 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
 
 
   Future<void> _scheduleOrCancelNotification(
-      int? taskId, String title) async {
-    if (taskId == null) return;
+    int? taskId,
+    String title, {
+    required ScaffoldMessengerState messenger,
+    required AppPalette palette,
+    required String baseMessage,
+  }) async {
+    if (taskId == null) {
+      AppSnackBar.showWithMessenger(
+        messenger,
+        message: baseMessage,
+        type: AppSnackBarType.success,
+        palette: palette,
+      );
+      return;
+    }
     final notifId = taskId + 10000;
     if (_reminderTime == null) {
       await NotificationService().cancelNotification(notifId);
+      AppSnackBar.showWithMessenger(
+        messenger,
+        message: baseMessage,
+        type: AppSnackBarType.success,
+        palette: palette,
+      );
       return;
     }
     final success =
@@ -402,7 +421,12 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
       customIntervalValue: _customIntervalValue,
       customIntervalUnit: _customIntervalUnit,
     );
-    if (mounted) _showSchedulingFeedback(success);
+    _showSchedulingFeedback(
+      success,
+      messenger: messenger,
+      palette: palette,
+      baseMessage: baseMessage,
+    );
   }
 
   /// Saves the task without navigating away. Returns true if saved.
@@ -415,6 +439,11 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
     setState(() => _isSaving = true);
 
     final provider = Provider.of<TaskProvider>(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
+    final palette = context.appColors;
+    final l10n = AppLocalizations.of(context)!;
+    final isNew = widget.task == null;
+    final baseMessage = isNew ? l10n.taskAdded : l10n.taskUpdated;
     final now = DateTime.now();
 
     String generatedTitle = plainDescription.trim();
@@ -446,13 +475,24 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
     );
 
     try {
-      if (widget.task == null) {
+      if (isNew) {
         final id = await provider.addTask(task);
-        await _scheduleOrCancelNotification(id, generatedTitle);
+        await _scheduleOrCancelNotification(
+          id,
+          generatedTitle,
+          messenger: messenger,
+          palette: palette,
+          baseMessage: baseMessage,
+        );
       } else {
         await provider.updateTask(task);
         await _scheduleOrCancelNotification(
-            widget.task!.id, generatedTitle);
+          widget.task!.id,
+          generatedTitle,
+          messenger: messenger,
+          palette: palette,
+          baseMessage: baseMessage,
+        );
       }
 
       return true;
@@ -470,29 +510,35 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
       _customIntervalUnit != _initialCustomIntervalUnit;
 
 
-  void _showSchedulingFeedback(bool success) {
-    String message;
+  void _showSchedulingFeedback(
+    bool success, {
+    required ScaffoldMessengerState messenger,
+    required AppPalette palette,
+    required String baseMessage,
+  }) {
+    String detail;
     if (success) {
-      message =
+      detail =
           'Reminder scheduled for ${DateFormat('MMM d, h:mm a').format(_reminderTime!)}';
       if (_isRecurring &&
           _recurringInterval != RecurringInterval.none) {
         if (_recurringInterval == RecurringInterval.custom) {
-          message +=
+          detail +=
               ' (Every $_customIntervalValue ${_customIntervalUnit?.name})';
         } else {
-          message += ' (${_recurringInterval.name})';
+          detail += ' (${_recurringInterval.name})';
         }
       }
     } else if (_reminderTime!.isBefore(DateTime.now()) && !_isRecurring) {
-      message = 'Reminder skipped: time is in the past';
+      detail = 'Reminder skipped: time is in the past';
     } else {
-      message = 'Failed to schedule reminder';
+      detail = 'Failed to schedule reminder';
     }
-    AppSnackBar.show(
-      context,
-      message: message,
+    AppSnackBar.showWithMessenger(
+      messenger,
+      message: '$baseMessage • $detail',
       type: success ? AppSnackBarType.success : AppSnackBarType.warning,
+      palette: palette,
     );
   }
 

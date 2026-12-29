@@ -15,6 +15,7 @@ import 'package:take_personal_note/services/note_provider.dart';
 import 'package:take_personal_note/services/notification_service.dart';
 import 'package:take_personal_note/theme/app_colors.dart';
 import 'package:take_personal_note/utils/date_utils.dart';
+import 'package:take_personal_note/widgets/app_snack_bar.dart';
 import 'package:take_personal_note/widgets/sheet_safe_area.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:take_personal_note/utils/url_utils.dart';
@@ -123,11 +124,15 @@ class _NoteEditScreenState extends State<NoteEditScreen> {
     if (widget.note != null && !_hasNoteChanges) return;
 
     final provider = Provider.of<NoteProvider>(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
+    final palette = context.appColors;
     final now = DateTime.now();
 
     final l10n = AppLocalizations.of(context)!;
     final noteReminderTitle = l10n.noteReminder;
     final untitledTitle = l10n.untitled;
+    final noteAddedMessage = l10n.noteAdded;
+    final noteUpdatedMessage = l10n.noteUpdated;
 
     if (widget.note == null) {
       final newNote = MyNote(
@@ -145,6 +150,12 @@ class _NoteEditScreenState extends State<NoteEditScreen> {
         updatedAt: now,
       );
       provider.addNote(newNote).then((id) async {
+        AppSnackBar.showWithMessenger(
+          messenger,
+          message: noteAddedMessage,
+          type: AppSnackBarType.success,
+          palette: palette,
+        );
         if (_reminderTime != null && id != null) {
           await NotificationService().scheduleNotification(
             id: id,
@@ -170,6 +181,12 @@ class _NoteEditScreenState extends State<NoteEditScreen> {
         updatedAt: now,
       );
       provider.updateNote(updatedNote).then((_) async {
+        AppSnackBar.showWithMessenger(
+          messenger,
+          message: noteUpdatedMessage,
+          type: AppSnackBarType.success,
+          palette: palette,
+        );
         final noteId = widget.note!.id!;
         if (_reminderTime != null) {
           await NotificationService().scheduleNotification(

@@ -485,6 +485,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get asTask => 'COMO TAREA';
 
   @override
+  String get noteAdded => 'Nota agregada';
+
+  @override
+  String get noteUpdated => 'Nota actualizada';
+
+  @override
+  String get notesUpdated => 'Notas actualizadas';
+
+  @override
+  String get taskAdded => 'Tarea agregada';
+
+  @override
+  String get taskUpdated => 'Tarea actualizada';
+
+  @override
   String get noteDeleted => 'Nota eliminada';
 
   @override

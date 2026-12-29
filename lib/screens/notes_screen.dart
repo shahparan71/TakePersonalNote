@@ -661,8 +661,17 @@ class _NotesScreenState extends State<NotesScreen> {
         } else if (value == 'move') {
           await _moveToFolder(note);
         } else if (value == 'pin') {
+          final messenger = ScaffoldMessenger.of(context);
+          final palette = context.appColors;
+          final noteUpdatedMessage = AppLocalizations.of(context)!.noteUpdated;
           await provider.updateNote(note.copyWith(isPinned: !note.isPinned, updatedAt: DateTime.now()));
           _refreshNotes();
+          AppSnackBar.showWithMessenger(
+            messenger,
+            message: noteUpdatedMessage,
+            type: AppSnackBarType.success,
+            palette: palette,
+          );
         } else if (value == 'hide') {
           await provider.hideNote(note);
           _refreshNotes();
@@ -1066,12 +1075,22 @@ class _NotesScreenState extends State<NotesScreen> {
       ),
     );
 
-    if (selected == null) return;
+    if (selected == null || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final palette = context.appColors;
+    final l10n = AppLocalizations.of(context)!;
+    final updatedMessage = notes.length > 1 ? l10n.notesUpdated : l10n.noteUpdated;
     for (final note in notes) {
       await provider.updateNote(note.copyWith(category: selected.isEmpty ? null : selected, updatedAt: DateTime.now()));
     }
     if (note == null) _exitSelectionMode();
     _refreshNotes();
+    AppSnackBar.showWithMessenger(
+      messenger,
+      message: updatedMessage,
+      type: AppSnackBarType.success,
+      palette: palette,
+    );
   }
 
   Future<void> _archiveSelected() async {
@@ -1084,10 +1103,22 @@ class _NotesScreenState extends State<NotesScreen> {
 
   Future<void> _pinSelected() async {
     final provider = Provider.of<NoteProvider>(context, listen: false);
-    for (final note in _getSelectedNotes(provider)) {
+    final notes = _getSelectedNotes(provider);
+    if (notes.isEmpty) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final palette = context.appColors;
+    final l10n = AppLocalizations.of(context)!;
+    final updatedMessage = notes.length > 1 ? l10n.notesUpdated : l10n.noteUpdated;
+    for (final note in notes) {
       await provider.updateNote(note.copyWith(isPinned: !note.isPinned, updatedAt: DateTime.now()));
     }
     _exitSelectionMode();
+    AppSnackBar.showWithMessenger(
+      messenger,
+      message: updatedMessage,
+      type: AppSnackBarType.success,
+      palette: palette,
+    );
   }
 
   Future<void> _hideSelected() async {

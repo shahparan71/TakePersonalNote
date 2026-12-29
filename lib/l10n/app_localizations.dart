@@ -988,6 +988,36 @@ abstract class AppLocalizations {
   /// **'AS TASK'**
   String get asTask;
 
+  /// No description provided for @noteAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Note added'**
+  String get noteAdded;
+
+  /// No description provided for @noteUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Note updated'**
+  String get noteUpdated;
+
+  /// No description provided for @notesUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes updated'**
+  String get notesUpdated;
+
+  /// No description provided for @taskAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Task added'**
+  String get taskAdded;
+
+  /// No description provided for @taskUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Task updated'**
+  String get taskUpdated;
+
   /// No description provided for @noteDeleted.
   ///
   /// In en, this message translates to:
