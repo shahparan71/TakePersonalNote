@@ -412,6 +412,66 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trashIsEmpty => 'La corbeille est vide';
 
   @override
+  String get trashIsEmptyDesc =>
+      'Les notes supprimées apparaissent ici afin que vous puissiez les restaurer ou les supprimer définitivement.';
+
+  @override
+  String get trashAutoDeleteNotice =>
+      'Les notes dans la corbeille sont supprimées définitivement après 30 jours. Appuyez sur une note pour l\'aperçu.';
+
+  @override
+  String trashItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments dans la corbeille',
+      one: '1 élément dans la corbeille',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clearAll => 'Tout vider';
+
+  @override
+  String get emptyTrashTitle => 'Vider la corbeille ?';
+
+  @override
+  String emptyTrashConfirmation(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+    );
+    return 'Supprimer définitivement $_temp0 ? Cette action est irréversible.';
+  }
+
+  @override
+  String get deleteForever => 'Supprimer définitivement';
+
+  @override
+  String get deleteForeverTitle => 'Supprimer définitivement ?';
+
+  @override
+  String get deleteForeverConfirmation =>
+      'Cette note sera supprimée définitivement et ne pourra pas être restaurée.';
+
+  @override
+  String get noteRestored => 'Note restaurée';
+
+  @override
+  String get trashCleared => 'Corbeille vidée';
+
+  @override
+  String get emptyNotePreview => 'Aucun contenu';
+
+  @override
+  String deletedLabel(String date) {
+    return 'Supprimée $date';
+  }
+
+  @override
   String get newShareReceived => 'Nouveau partage reçu';
 
   @override

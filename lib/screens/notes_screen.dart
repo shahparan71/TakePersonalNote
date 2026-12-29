@@ -699,15 +699,20 @@ class _NotesScreenState extends State<NotesScreen> {
               onDelete: () => provider.trashNote(note),
             );
             if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
+              final snackBarController = ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(l10n.noteDeleted),
+                  duration: const Duration(seconds: 2),
+                  dismissDirection: DismissDirection.horizontal,
                   action: SnackBarAction(
                     label: 'Undo',
                     onPressed: () => provider.restoreNote(note),
                   ),
                 ),
               );
+              Future.delayed(const Duration(seconds: 2), () {
+                snackBarController.close();
+              });
             }
           }
         }

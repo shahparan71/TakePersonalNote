@@ -412,6 +412,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trashIsEmpty => 'Trash is empty';
 
   @override
+  String get trashIsEmptyDesc =>
+      'Deleted notes appear here so you can restore or permanently remove them.';
+
+  @override
+  String get trashAutoDeleteNotice =>
+      'Notes in trash are permanently removed after 30 days. Tap a note to preview.';
+
+  @override
+  String trashItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items in trash',
+      one: '1 item in trash',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clearAll => 'Clear all';
+
+  @override
+  String get emptyTrashTitle => 'Empty trash?';
+
+  @override
+  String emptyTrashConfirmation(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+    );
+    return 'Permanently delete $_temp0? This action cannot be undone.';
+  }
+
+  @override
+  String get deleteForever => 'Delete forever';
+
+  @override
+  String get deleteForeverTitle => 'Delete permanently?';
+
+  @override
+  String get deleteForeverConfirmation =>
+      'This note will be permanently deleted and cannot be restored.';
+
+  @override
+  String get noteRestored => 'Note restored';
+
+  @override
+  String get trashCleared => 'Trash cleared';
+
+  @override
+  String get emptyNotePreview => 'No content';
+
+  @override
+  String deletedLabel(String date) {
+    return 'Deleted $date';
+  }
+
+  @override
   String get newShareReceived => 'New Share Received';
 
   @override

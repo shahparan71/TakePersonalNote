@@ -95,6 +95,13 @@ class NoteProvider with ChangeNotifier {
     _triggerSyncIfSignedIn();
   }
 
+  Future<void> clearTrash() async {
+    await _dbService.deleteAllTrashedNotes();
+    await PreferenceService().setNotesPendingDriveSync(true);
+    await fetchNotes();
+    _triggerSyncIfSignedIn();
+  }
+
   Future<List<String>> getCategories() async {
     return _dbService.getNoteCategories();
   }

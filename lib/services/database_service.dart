@@ -135,7 +135,11 @@ class DatabaseService {
 
   Future<List<MyNote>> getTrashedNotes() async {
     final db = await database;
-    final List<Map<String, dynamic>> maps = await db.query('notes', where: 'isTrashed = 1');
+    final List<Map<String, dynamic>> maps = await db.query(
+      'notes',
+      where: 'isTrashed = 1',
+      orderBy: 'COALESCE(deletedAt, updatedAt) DESC',
+    );
     return List.generate(maps.length, (i) => MyNote.fromMap(maps[i]));
   }
 
@@ -155,6 +159,14 @@ class DatabaseService {
       'notes',
       where: 'id = ?',
       whereArgs: [id],
+    );
+  }
+
+  Future<int> deleteAllTrashedNotes() async {
+    final db = await database;
+    return await db.delete(
+      'notes',
+      where: 'isTrashed = 1',
     );
   }
 

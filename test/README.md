@@ -11,6 +11,7 @@ Unit, widget, and utility tests for Take Personal Note.
 | `backup_service_test.dart` | Tests backup folder extraction and task checklist persistence | [backup_service.dart](../lib/services/backup_service.dart) |
 | `task_checklist_utils_test.dart` | Tests task checklist encoding and plain-text display | [task_checklist_utils.dart](../lib/utils/task_checklist_utils.dart) |
 | `task_edit_checklist_test.dart` | Tests explicit checklist lines, wrapping, and completion ordering | [task_edit_screen.dart](../lib/screens/task_edit_screen.dart) |
+| `trash_screen_test.dart` | Tests trash fallback titles, snippets, preview sheet, restore, and clear all | [trash_screen.dart](../lib/screens/trash_screen.dart) |
 
 ### Test rules
 - Run tests via `fvm flutter test`.

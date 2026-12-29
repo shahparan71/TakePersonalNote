@@ -137,6 +137,40 @@
   "months": "Meses",
   "trash": "Papelera",
   "trashIsEmpty": "La papelera está vacía",
+  "trashIsEmptyDesc": "Las notas eliminadas aparecen aquí para que puedas restaurarlas o eliminarlas permanentemente.",
+  "trashAutoDeleteNotice": "Las notas en la papelera se eliminan permanentemente después de 30 días. Toca una nota para verla.",
+  "trashItemsCount": "{count, plural, =1{1 elemento en la papelera} other{{count} elementos en la papelera}}",
+  "@trashItemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearAll": "Vaciar",
+  "emptyTrashTitle": "¿Vaciar la papelera?",
+  "emptyTrashConfirmation": "¿Eliminar permanentemente {count, plural, =1{1 nota} other{{count} notas}}? Esta acción no se puede deshacer.",
+  "@emptyTrashConfirmation": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteForever": "Eliminar para siempre",
+  "deleteForeverTitle": "¿Eliminar permanentemente?",
+  "deleteForeverConfirmation": "Esta nota se eliminará permanentemente y no se podrá restaurar.",
+  "noteRestored": "Nota restaurada",
+  "trashCleared": "Papelera vaciada",
+  "emptyNotePreview": "Sin contenido",
+  "deletedLabel": "Eliminada {date}",
+  "@deletedLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "newShareReceived": "Nuevo Compartido Recibido",
   "saveTextAsNoteOrTask": "¿Quieres guardar este texto como Nota o Tarea?",
   "asNote": "COMO NOTA",

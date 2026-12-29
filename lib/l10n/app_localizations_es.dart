@@ -412,6 +412,66 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trashIsEmpty => 'La papelera está vacía';
 
   @override
+  String get trashIsEmptyDesc =>
+      'Las notas eliminadas aparecen aquí para que puedas restaurarlas o eliminarlas permanentemente.';
+
+  @override
+  String get trashAutoDeleteNotice =>
+      'Las notas en la papelera se eliminan permanentemente después de 30 días. Toca una nota para verla.';
+
+  @override
+  String trashItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos en la papelera',
+      one: '1 elemento en la papelera',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clearAll => 'Vaciar';
+
+  @override
+  String get emptyTrashTitle => '¿Vaciar la papelera?';
+
+  @override
+  String emptyTrashConfirmation(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notas',
+      one: '1 nota',
+    );
+    return '¿Eliminar permanentemente $_temp0? Esta acción no se puede deshacer.';
+  }
+
+  @override
+  String get deleteForever => 'Eliminar para siempre';
+
+  @override
+  String get deleteForeverTitle => '¿Eliminar permanentemente?';
+
+  @override
+  String get deleteForeverConfirmation =>
+      'Esta nota se eliminará permanentemente y no se podrá restaurar.';
+
+  @override
+  String get noteRestored => 'Nota restaurada';
+
+  @override
+  String get trashCleared => 'Papelera vaciada';
+
+  @override
+  String get emptyNotePreview => 'Sin contenido';
+
+  @override
+  String deletedLabel(String date) {
+    return 'Eliminada $date';
+  }
+
+  @override
   String get newShareReceived => 'Nuevo Compartido Recibido';
 
   @override

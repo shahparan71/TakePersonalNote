@@ -137,6 +137,40 @@
   "months": "Mois",
   "trash": "Corbeille",
   "trashIsEmpty": "La corbeille est vide",
+  "trashIsEmptyDesc": "Les notes supprimées apparaissent ici afin que vous puissiez les restaurer ou les supprimer définitivement.",
+  "trashAutoDeleteNotice": "Les notes dans la corbeille sont supprimées définitivement après 30 jours. Appuyez sur une note pour l'aperçu.",
+  "trashItemsCount": "{count, plural, =1{1 élément dans la corbeille} other{{count} éléments dans la corbeille}}",
+  "@trashItemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearAll": "Tout vider",
+  "emptyTrashTitle": "Vider la corbeille ?",
+  "emptyTrashConfirmation": "Supprimer définitivement {count, plural, =1{1 note} other{{count} notes}} ? Cette action est irréversible.",
+  "@emptyTrashConfirmation": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteForever": "Supprimer définitivement",
+  "deleteForeverTitle": "Supprimer définitivement ?",
+  "deleteForeverConfirmation": "Cette note sera supprimée définitivement et ne pourra pas être restaurée.",
+  "noteRestored": "Note restaurée",
+  "trashCleared": "Corbeille vidée",
+  "emptyNotePreview": "Aucun contenu",
+  "deletedLabel": "Supprimée {date}",
+  "@deletedLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "newShareReceived": "Nouveau partage reçu",
   "saveTextAsNoteOrTask": "Voulez-vous enregistrer ce texte comme note ou tâche ?",
   "asNote": "COMME NOTE",

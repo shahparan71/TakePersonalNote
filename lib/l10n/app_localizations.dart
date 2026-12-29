@@ -886,6 +886,84 @@ abstract class AppLocalizations {
   /// **'Trash is empty'**
   String get trashIsEmpty;
 
+  /// No description provided for @trashIsEmptyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted notes appear here so you can restore or permanently remove them.'**
+  String get trashIsEmptyDesc;
+
+  /// No description provided for @trashAutoDeleteNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes in trash are permanently removed after 30 days. Tap a note to preview.'**
+  String get trashAutoDeleteNotice;
+
+  /// No description provided for @trashItemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item in trash} other{{count} items in trash}}'**
+  String trashItemsCount(int count);
+
+  /// No description provided for @clearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get clearAll;
+
+  /// No description provided for @emptyTrashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty trash?'**
+  String get emptyTrashTitle;
+
+  /// No description provided for @emptyTrashConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete {count, plural, =1{1 note} other{{count} notes}}? This action cannot be undone.'**
+  String emptyTrashConfirmation(int count);
+
+  /// No description provided for @deleteForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete forever'**
+  String get deleteForever;
+
+  /// No description provided for @deleteForeverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently?'**
+  String get deleteForeverTitle;
+
+  /// No description provided for @deleteForeverConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'This note will be permanently deleted and cannot be restored.'**
+  String get deleteForeverConfirmation;
+
+  /// No description provided for @noteRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Note restored'**
+  String get noteRestored;
+
+  /// No description provided for @trashCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash cleared'**
+  String get trashCleared;
+
+  /// No description provided for @emptyNotePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'No content'**
+  String get emptyNotePreview;
+
+  /// No description provided for @deletedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {date}'**
+  String deletedLabel(String date);
+
   /// No description provided for @newShareReceived.
   ///
   /// In en, this message translates to:
