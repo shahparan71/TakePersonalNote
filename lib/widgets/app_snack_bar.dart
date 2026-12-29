@@ -56,6 +56,12 @@ class AppSnackBar {
     late final ScaffoldFeatureController<SnackBar, SnackBarClosedReason>
         controller;
 
+    void closeSafely() {
+      try {
+        controller.close();
+      } catch (_) {}
+    }
+
     final snackBar = SnackBar(
       duration: duration,
       behavior: SnackBarBehavior.floating,
@@ -72,10 +78,11 @@ class AppSnackBar {
         actionLabel: actionLabel,
         onAction: actionLabel != null && onAction != null
             ? () {
-                controller.close();
+                closeSafely();
                 onAction();
               }
             : null,
+        onClose: closeSafely,
       ),
     );
 
@@ -83,11 +90,7 @@ class AppSnackBar {
 
     // Explicitly auto-dismiss even when an action or accessibility service
     // would otherwise keep the SnackBar pinned.
-    final timer = Timer(duration, () {
-      try {
-        controller.close();
-      } catch (_) {}
-    });
+    final timer = Timer(duration, closeSafely);
     controller.closed.whenComplete(timer.cancel);
 
     return controller;
@@ -173,11 +176,13 @@ class _AppSnackBarContent extends StatelessWidget {
   final AppPalette? palette;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final VoidCallback onClose;
 
   const _AppSnackBarContent({
     required this.message,
     required this.type,
     required this.duration,
+    required this.onClose,
     this.palette,
     this.actionLabel,
     this.onAction,
@@ -185,29 +190,32 @@ class _AppSnackBarContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activePalette = palette ?? Theme.of(context).extension<AppPalette>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accentColor = _accentColor(type);
-    final backgroundColor = isDark
-        ? (activePalette?.cardSurface ?? const Color(0xFF2C2C2E))
-        : (activePalette?.toolbarDark ?? const Color(0xFF1E1E1E));
-    final textColor = isDark
-        ? (activePalette?.textPrimary ?? const Color(0xFFF2F2F7))
-        : Colors.white;
+    const startGreen = Color(0xFF1B7F4B);
+    const endGreen = Color(0xFF259A5D);
+    const textColor = Colors.white;
 
     return Container(
       decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [startGreen, endGreen],
+        ),
         border: Border.all(
-          color: accentColor.withValues(alpha: 0.35),
-          width: 1,
+          color: Colors.white.withValues(alpha: 0.24),
+          width: 1.0,
         ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.22),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: startGreen.withValues(alpha: 0.35),
+            blurRadius: 16,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -216,31 +224,52 @@ class _AppSnackBarContent extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Container(
-                  width: 32,
-                  height: 32,
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(10),
+                    color: Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.28),
+                      width: 0.8,
+                    ),
                   ),
                   alignment: Alignment.center,
-                  child: Icon(_iconData(type), color: accentColor, size: 18),
+                  child: Icon(_iconData(type), color: textColor, size: 20),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    message,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(
-                      color: textColor,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w500,
-                      height: 1.3,
-                    ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _titleLabel(type),
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.86),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.7,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        message,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.outfit(
+                          color: textColor,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w500,
+                          height: 1.28,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 if (actionLabel != null && onAction != null) ...[
@@ -248,63 +277,89 @@ class _AppSnackBarContent extends StatelessWidget {
                   TextButton(
                     onPressed: onAction,
                     style: TextButton.styleFrom(
-                      foregroundColor: accentColor,
-                      backgroundColor: accentColor.withValues(alpha: 0.12),
+                      foregroundColor: textColor,
+                      backgroundColor: Colors.white.withValues(alpha: 0.2),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
+                        horizontal: 11,
                         vertical: 6,
                       ),
-                      minimumSize: const Size(0, 32),
+                      minimumSize: const Size(0, 30),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      side: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.35),
+                        width: 0.8,
+                      ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                     child: Text(
                       actionLabel!,
                       style: GoogleFonts.outfit(
-                        fontSize: 12.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 0.2,
+                        letterSpacing: 0.25,
                       ),
                     ),
                   ),
                 ],
+                const SizedBox(width: 6),
+                Material(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: onClose,
+                    customBorder: const CircleBorder(),
+                    child: Tooltip(
+                      message: 'Close',
+                      child: SizedBox(
+                        width: 28,
+                        height: 28,
+                        child: const Icon(
+                          Icons.close_rounded,
+                          size: 15,
+                          color: textColor,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
           _AutoDismissProgressBar(
             duration: duration,
-            color: accentColor,
+            color: Colors.white,
           ),
         ],
       ),
     );
   }
 
-  static Color _accentColor(AppSnackBarType type) {
+  static String _titleLabel(AppSnackBarType type) {
     switch (type) {
       case AppSnackBarType.success:
-        return AppPalette.accentGreen;
+        return 'SUCCESS';
       case AppSnackBarType.warning:
-        return const Color(0xFFF59E0B);
+        return 'WARNING';
       case AppSnackBarType.error:
-        return AppPalette.actionDelete;
+        return 'ERROR';
       case AppSnackBarType.info:
-        return AppPalette.accentTeal;
+        return 'INFO';
     }
   }
 
   static IconData _iconData(AppSnackBarType type) {
     switch (type) {
       case AppSnackBarType.success:
-        return Icons.check_circle_outline_rounded;
+        return Icons.check_circle_rounded;
       case AppSnackBarType.warning:
-        return Icons.warning_amber_rounded;
+        return Icons.warning_rounded;
       case AppSnackBarType.error:
-        return Icons.error_outline_rounded;
+        return Icons.error_rounded;
       case AppSnackBarType.info:
-        return Icons.info_outline_rounded;
+        return Icons.info_rounded;
     }
   }
 }
@@ -342,16 +397,29 @@ class _AutoDismissProgressBarState extends State<_AutoDismissProgressBar>
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 2.5,
+    return Container(
+      height: 3,
       width: double.infinity,
+      color: widget.color.withValues(alpha: 0.12),
       child: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {
           return FractionallySizedBox(
             alignment: Alignment.centerLeft,
             widthFactor: (1.0 - _controller.value).clamp(0.0, 1.0),
-            child: ColoredBox(color: widget.color),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.horizontal(
+                  right: Radius.circular(3),
+                ),
+                gradient: LinearGradient(
+                  colors: [
+                    widget.color.withValues(alpha: 0.65),
+                    widget.color,
+                  ],
+                ),
+              ),
+            ),
           );
         },
       ),
