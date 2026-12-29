@@ -327,10 +327,18 @@ class _NotesScreenState extends State<NotesScreen> {
     final folderProvider = Provider.of<FolderProvider>(context, listen: false);
     final messenger = ScaffoldMessenger.of(context);
     final palette = context.appColors;
-    final failureMessage = AppLocalizations.of(context)!.folderUpdateFailed;
+    final l10n = AppLocalizations.of(context)!;
+    final failureMessage = l10n.folderUpdateFailed;
+    final deletedMessage = l10n.folderDeleted;
     try {
       await noteProvider.clearCategoryFromNotes(folder);
       await folderProvider.deleteFolder(folder);
+      AppSnackBar.showWithMessenger(
+        messenger,
+        message: deletedMessage,
+        type: AppSnackBarType.success,
+        palette: palette,
+      );
       if (!mounted) return true;
       if (_selectedFolder == folder) setState(() => _selectedFolder = null);
       _refreshNotes();
@@ -1198,8 +1206,29 @@ class _NotesScreenState extends State<NotesScreen> {
           TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.of(context)!.cancel)),
           TextButton(
             onPressed: () async {
-              await Provider.of<FolderProvider>(context, listen: false).addFolder(controller.text);
+              final folderProvider = Provider.of<FolderProvider>(context, listen: false);
+              final l10n = AppLocalizations.of(context)!;
+              final messenger = ScaffoldMessenger.of(context);
+              final palette = context.appColors;
+              final name = controller.text.trim();
+              if (name.isEmpty) return;
+              if (folderProvider.folders.contains(name)) {
+                AppSnackBar.showWithMessenger(
+                  messenger,
+                  message: l10n.folderAlreadyExists,
+                  type: AppSnackBarType.warning,
+                  palette: palette,
+                );
+                return;
+              }
+              await folderProvider.addFolder(name);
               if (context.mounted) Navigator.pop(context);
+              AppSnackBar.showWithMessenger(
+                messenger,
+                message: l10n.folderCreated,
+                type: AppSnackBarType.success,
+                palette: palette,
+              );
             },
             child: Text(AppLocalizations.of(context)!.create),
           ),

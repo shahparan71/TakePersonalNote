@@ -222,6 +222,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de mettre à jour le dossier. Veuillez réessayer.';
 
   @override
+  String get folderCreated => 'Dossier créé';
+
+  @override
+  String get folderDeleted => 'Dossier supprimé';
+
+  @override
   String get checklistMode => 'Mode liste de contrôle';
 
   @override

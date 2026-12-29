@@ -508,6 +508,18 @@ abstract class AppLocalizations {
   /// **'Could not update the folder. Please try again.'**
   String get folderUpdateFailed;
 
+  /// No description provided for @folderCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder created'**
+  String get folderCreated;
+
+  /// No description provided for @folderDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder deleted'**
+  String get folderDeleted;
+
   /// No description provided for @checklistMode.
   ///
   /// In en, this message translates to:

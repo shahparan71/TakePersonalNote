@@ -221,6 +221,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not update the folder. Please try again.';
 
   @override
+  String get folderCreated => 'Folder created';
+
+  @override
+  String get folderDeleted => 'Folder deleted';
+
+  @override
   String get checklistMode => 'Checklist mode';
 
   @override

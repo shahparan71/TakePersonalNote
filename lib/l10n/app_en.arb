@@ -74,6 +74,8 @@
   },
   "folderAlreadyExists": "A folder with that name already exists.",
   "folderUpdateFailed": "Could not update the folder. Please try again.",
+  "folderCreated": "Folder created",
+  "folderDeleted": "Folder deleted",
   "checklistMode": "Checklist mode",
   "save": "Save",
   "create": "Create",
