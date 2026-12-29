@@ -1000,6 +1000,36 @@ abstract class AppLocalizations {
   /// **'AS TASK'**
   String get asTask;
 
+  /// No description provided for @supportSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get supportSection;
+
+  /// No description provided for @supportMyWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Support my work'**
+  String get supportMyWork;
+
+  /// No description provided for @supportMyWorkDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy me a coffee to support future updates'**
+  String get supportMyWorkDesc;
+
+  /// No description provided for @supportLinkNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Support link is not configured yet.'**
+  String get supportLinkNotConfigured;
+
+  /// No description provided for @supportLinkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the support page. Please try again.'**
+  String get supportLinkOpenFailed;
+
   /// No description provided for @noteAdded.
   ///
   /// In en, this message translates to:

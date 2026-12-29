@@ -491,6 +491,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get asTask => 'COMO TAREA';
 
   @override
+  String get supportSection => 'Apoyo';
+
+  @override
+  String get supportMyWork => 'Apoya mi trabajo';
+
+  @override
+  String get supportMyWorkDesc =>
+      'Invítame un café para apoyar futuras actualizaciones';
+
+  @override
+  String get supportLinkNotConfigured =>
+      'El enlace de apoyo aún no está configurado.';
+
+  @override
+  String get supportLinkOpenFailed =>
+      'No se pudo abrir la página de apoyo. Inténtalo de nuevo.';
+
+  @override
   String get noteAdded => 'Nota agregada';
 
   @override

@@ -16,6 +16,7 @@ import 'package:take_personal_note/theme/app_colors.dart';
 import 'package:take_personal_note/utils/drive_sync_utils.dart';
 import 'package:take_personal_note/widgets/app_snack_bar.dart';
 import 'package:take_personal_note/widgets/sheet_safe_area.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -25,6 +26,9 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  // Replace with your real Buy Me a Coffee page URL.
+  static const String _buyMeACoffeeUrl = '';
+
   bool _driveBusy = false;
   String? _driveUser;
   String _appVersion = '';
@@ -130,6 +134,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
         );
       },
     );
+  }
+
+  Future<void> _openSupportLink() async {
+    final l10n = AppLocalizations.of(context)!;
+    final rawUrl = _buyMeACoffeeUrl.trim();
+    if (rawUrl.isEmpty) {
+      AppSnackBar.warning(context, l10n.supportLinkNotConfigured);
+      return;
+    }
+
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null || !uri.hasScheme) {
+      AppSnackBar.error(context, l10n.supportLinkOpenFailed);
+      return;
+    }
+
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && mounted) {
+        AppSnackBar.error(context, l10n.supportLinkOpenFailed);
+      }
+    } catch (_) {
+      if (mounted) {
+        AppSnackBar.error(context, l10n.supportLinkOpenFailed);
+      }
+    }
   }
 
   void _showExportOptions() {
@@ -275,6 +308,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: Text(AppLocalizations.of(context)!.exportData),
                 onTap: _showExportOptions,
               ),
+              /*const Divider(height: 1),
+              _SettingsSection(title: AppLocalizations.of(context)!.supportSection),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: _SupportMyWorkCard(
+                  title: AppLocalizations.of(context)!.supportMyWork,
+                  subtitle: AppLocalizations.of(context)!.supportMyWorkDesc,
+                  onTap: _openSupportLink,
+                ),
+              ),*/
               const SizedBox(height: 16),
               if (_appVersion.isNotEmpty)
                 Center(
@@ -289,6 +332,91 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _SupportMyWorkCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _SupportMyWorkCard({
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const coffeeYellow = Color(0xFFFFDD00);
+    const coffeeInk = Color(0xFF1E1B16);
+
+    return Material(
+      color: coffeeYellow,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: Colors.black.withValues(alpha: 0.08),
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(
+                  Icons.coffee_rounded,
+                  color: coffeeInk,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: GoogleFonts.outfit(
+                        color: coffeeInk,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: GoogleFonts.outfit(
+                        color: coffeeInk.withValues(alpha: 0.78),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.open_in_new_rounded,
+                color: coffeeInk.withValues(alpha: 0.72),
+                size: 18,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

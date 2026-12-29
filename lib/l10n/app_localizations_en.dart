@@ -491,6 +491,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get asTask => 'AS TASK';
 
   @override
+  String get supportSection => 'Support';
+
+  @override
+  String get supportMyWork => 'Support my work';
+
+  @override
+  String get supportMyWorkDesc => 'Buy me a coffee to support future updates';
+
+  @override
+  String get supportLinkNotConfigured => 'Support link is not configured yet.';
+
+  @override
+  String get supportLinkOpenFailed =>
+      'Could not open the support page. Please try again.';
+
+  @override
   String get noteAdded => 'Note added';
 
   @override

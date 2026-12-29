@@ -491,6 +491,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get asTask => 'COMME TÂCHE';
 
   @override
+  String get supportSection => 'Soutien';
+
+  @override
+  String get supportMyWork => 'Soutenir mon travail';
+
+  @override
+  String get supportMyWorkDesc =>
+      'Offrez-moi un café pour soutenir les mises à jour';
+
+  @override
+  String get supportLinkNotConfigured =>
+      'Le lien de soutien n\'est pas encore configuré.';
+
+  @override
+  String get supportLinkOpenFailed =>
+      'Impossible d\'ouvrir la page de soutien. Veuillez réessayer.';
+
+  @override
   String get noteAdded => 'Note ajoutée';
 
   @override
