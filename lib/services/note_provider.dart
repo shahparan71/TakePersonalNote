@@ -95,11 +95,14 @@ class NoteProvider with ChangeNotifier {
     _triggerSyncIfSignedIn();
   }
 
-  Future<void> clearTrash() async {
+  Future<GoogleDriveSyncResult?> clearTrash({List<String>? folders}) async {
     await _dbService.deleteAllTrashedNotes();
     await PreferenceService().setNotesPendingDriveSync(true);
     await fetchNotes();
-    _triggerSyncIfSignedIn();
+    return await GoogleDriveSyncService().syncIfSignedIn(
+      folders: folders,
+      trySilentSignIn: true,
+    );
   }
 
   Future<List<String>> getCategories() async {

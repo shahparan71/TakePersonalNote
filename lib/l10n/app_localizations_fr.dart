@@ -470,6 +470,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trashCleared => 'Corbeille vidée';
 
   @override
+  String get trashClearedAndSynced =>
+      'Corbeille vidée et sauvegarde Google Drive mise à jour';
+
+  @override
+  String get trashClearedDriveSyncFailed =>
+      'Corbeille vidée localement. Impossible de mettre à jour la sauvegarde Google Drive.';
+
+  @override
   String get emptyNotePreview => 'Aucun contenu';
 
   @override

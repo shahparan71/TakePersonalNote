@@ -164,6 +164,8 @@
   "deleteForeverConfirmation": "This note will be permanently deleted and cannot be restored.",
   "noteRestored": "Note restored",
   "trashCleared": "Trash cleared",
+  "trashClearedAndSynced": "Trash cleared and Google Drive backup updated",
+  "trashClearedDriveSyncFailed": "Trash cleared locally. Could not update Google Drive backup.",
   "emptyNotePreview": "No content",
   "deletedLabel": "Deleted {date}",
   "@deletedLabel": {

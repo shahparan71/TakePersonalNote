@@ -164,6 +164,8 @@
   "deleteForeverConfirmation": "Esta nota se eliminará permanentemente y no se podrá restaurar.",
   "noteRestored": "Nota restaurada",
   "trashCleared": "Papelera vaciada",
+  "trashClearedAndSynced": "Papelera vaciada y copia en Google Drive actualizada",
+  "trashClearedDriveSyncFailed": "Papelera vaciada localmente. No se pudo actualizar la copia en Google Drive.",
   "emptyNotePreview": "Sin contenido",
   "deletedLabel": "Eliminada {date}",
   "@deletedLabel": {

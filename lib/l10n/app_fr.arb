@@ -164,6 +164,8 @@
   "deleteForeverConfirmation": "Cette note sera supprimée définitivement et ne pourra pas être restaurée.",
   "noteRestored": "Note restaurée",
   "trashCleared": "Corbeille vidée",
+  "trashClearedAndSynced": "Corbeille vidée et sauvegarde Google Drive mise à jour",
+  "trashClearedDriveSyncFailed": "Corbeille vidée localement. Impossible de mettre à jour la sauvegarde Google Drive.",
   "emptyNotePreview": "Aucun contenu",
   "deletedLabel": "Supprimée {date}",
   "@deletedLabel": {

@@ -470,6 +470,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trashCleared => 'Trash cleared';
 
   @override
+  String get trashClearedAndSynced =>
+      'Trash cleared and Google Drive backup updated';
+
+  @override
+  String get trashClearedDriveSyncFailed =>
+      'Trash cleared locally. Could not update Google Drive backup.';
+
+  @override
   String get emptyNotePreview => 'No content';
 
   @override

@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:take_personal_note/l10n/app_localizations.dart';
 import 'package:take_personal_note/models/note.dart';
+import 'package:take_personal_note/services/folder_provider.dart';
+import 'package:take_personal_note/services/google_drive_sync_service.dart';
 import 'package:take_personal_note/services/note_provider.dart';
 import 'package:take_personal_note/theme/app_colors.dart';
 import 'package:take_personal_note/utils/date_utils.dart';
@@ -200,14 +202,32 @@ class TrashScreen extends StatelessWidget {
     if (confirmed != true || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     final palette = context.appColors;
+    final folders = Provider.of<FolderProvider>(context, listen: false).folders;
+    Future<GoogleDriveSyncResult?>? clearFuture;
     await DeleteAnimationDialog.show(
       context,
-      onDelete: () => provider.clearTrash(),
+      onDelete: () {
+        clearFuture = provider.clearTrash(folders: folders);
+        return clearFuture!;
+      },
     );
+    final driveResult = await (clearFuture ?? provider.clearTrash(folders: folders));
+    final String message;
+    final AppSnackBarType type;
+    if (driveResult == null) {
+      message = l10n.trashCleared;
+      type = AppSnackBarType.success;
+    } else if (driveResult.success) {
+      message = l10n.trashClearedAndSynced;
+      type = AppSnackBarType.success;
+    } else {
+      message = l10n.trashClearedDriveSyncFailed;
+      type = AppSnackBarType.warning;
+    }
     AppSnackBar.showWithMessenger(
       messenger,
-      message: l10n.trashCleared,
-      type: AppSnackBarType.success,
+      message: message,
+      type: type,
       palette: palette,
     );
   }

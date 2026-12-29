@@ -470,6 +470,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trashCleared => 'Papelera vaciada';
 
   @override
+  String get trashClearedAndSynced =>
+      'Papelera vaciada y copia en Google Drive actualizada';
+
+  @override
+  String get trashClearedDriveSyncFailed =>
+      'Papelera vaciada localmente. No se pudo actualizar la copia en Google Drive.';
+
+  @override
   String get emptyNotePreview => 'Sin contenido';
 
   @override

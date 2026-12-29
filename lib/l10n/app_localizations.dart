@@ -964,6 +964,18 @@ abstract class AppLocalizations {
   /// **'Trash cleared'**
   String get trashCleared;
 
+  /// No description provided for @trashClearedAndSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash cleared and Google Drive backup updated'**
+  String get trashClearedAndSynced;
+
+  /// No description provided for @trashClearedDriveSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash cleared locally. Could not update Google Drive backup.'**
+  String get trashClearedDriveSyncFailed;
+
   /// No description provided for @emptyNotePreview.
   ///
   /// In en, this message translates to:

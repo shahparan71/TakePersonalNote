@@ -293,11 +293,24 @@ class GoogleDriveSyncService extends ChangeNotifier {
   }
 
   /// Sync immediately if the user is currently signed in to Google Drive.
-  Future<GoogleDriveSyncResult?> syncIfSignedIn({List<String>? folders}) async {
+  ///
+  /// When [trySilentSignIn] is true, attempts a background silent sign-in
+  /// (never showing an interactive sign-in prompt) before giving up.
+  Future<GoogleDriveSyncResult?> syncIfSignedIn({
+    List<String>? folders,
+    bool trySilentSignIn = false,
+  }) async {
     if (!isSignedIn) {
-      return null;
+      if (!trySilentSignIn) return null;
+      try {
+        final silent = await _googleSignIn.signInSilently();
+        if (silent == null) return null;
+      } catch (e) {
+        debugPrint('Google Drive silent sign-in failed: $e');
+        return null;
+      }
     }
-    return await syncToDrive(folders: folders);
+    return await syncToDrive(folders: folders, mergeFirst: false);
   }
 
   /// Background backup when auto-sync is on. Uses silent sign-in only (no login UI).
