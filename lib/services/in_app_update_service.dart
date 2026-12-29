@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:take_personal_note/services/preference_service.dart';
+import 'package:take_personal_note/widgets/app_snack_bar.dart';
 
 /// Service that handles Google Play in-app update logic.
 ///
@@ -93,26 +94,21 @@ class InAppUpdateService {
   /// Shows a SnackBar informing the user that the update has been downloaded
   /// and offering a "Restart" action to complete the installation.
   void _showUpdateReadySnackBar(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('An update has been downloaded.'),
-        duration: const Duration(seconds: 10),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        action: SnackBarAction(
-          label: 'RESTART',
-          onPressed: () async {
-            try {
-              await InAppUpdate.completeFlexibleUpdate();
-              // Reset dismiss count after successful install.
-              await _prefs.setUpdateDismissCount(0);
-            } catch (e) {
-              debugPrint('InAppUpdateService completeFlexibleUpdate error: $e');
-            }
-          },
-        ),
-      ),
+    AppSnackBar.info(
+      context,
+      'An update has been downloaded.',
+      duration: const Duration(seconds: 10),
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
+      actionLabel: 'RESTART',
+      onAction: () async {
+        try {
+          await InAppUpdate.completeFlexibleUpdate();
+          // Reset dismiss count after successful install.
+          await _prefs.setUpdateDismissCount(0);
+        } catch (e) {
+          debugPrint('InAppUpdateService completeFlexibleUpdate error: $e');
+        }
+      },
     );
   }
 }

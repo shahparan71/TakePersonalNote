@@ -7,6 +7,7 @@ import 'package:take_personal_note/services/note_provider.dart';
 import 'package:take_personal_note/theme/app_colors.dart';
 import 'package:take_personal_note/utils/date_utils.dart';
 import 'package:take_personal_note/utils/note_utils.dart';
+import 'package:take_personal_note/widgets/app_snack_bar.dart';
 import 'package:take_personal_note/widgets/delete_animation_dialog.dart';
 import 'package:take_personal_note/widgets/sheet_safe_area.dart';
 
@@ -110,16 +111,15 @@ class TrashScreen extends StatelessWidget {
   ) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
+    final palette = context.appColors;
     await provider.restoreNote(note);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(l10n.noteRestored),
-        action: SnackBarAction(
-          label: 'Undo',
-          onPressed: () => provider.trashNote(note),
-        ),
-      ),
+    AppSnackBar.showWithMessenger(
+      messenger,
+      message: l10n.noteRestored,
+      type: AppSnackBarType.success,
+      actionLabel: 'Undo',
+      onAction: () => provider.trashNote(note),
+      palette: palette,
     );
   }
 
@@ -155,12 +155,16 @@ class TrashScreen extends StatelessWidget {
 
     if (confirmed != true || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
+    final palette = context.appColors;
     await DeleteAnimationDialog.show(
       context,
       onDelete: () => provider.deleteNotePermanent(noteId),
     );
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(SnackBar(content: Text(l10n.noteDeleted)));
+    AppSnackBar.showWithMessenger(
+      messenger,
+      message: l10n.noteDeleted,
+      palette: palette,
+    );
   }
 
   Future<void> _confirmClearAll(
@@ -195,12 +199,17 @@ class TrashScreen extends StatelessWidget {
 
     if (confirmed != true || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
+    final palette = context.appColors;
     await DeleteAnimationDialog.show(
       context,
       onDelete: () => provider.clearTrash(),
     );
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(SnackBar(content: Text(l10n.trashCleared)));
+    AppSnackBar.showWithMessenger(
+      messenger,
+      message: l10n.trashCleared,
+      type: AppSnackBarType.success,
+      palette: palette,
+    );
   }
 
   Future<void> _showNotePreviewSheet(

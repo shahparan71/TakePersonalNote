@@ -14,6 +14,7 @@ import 'package:take_personal_note/services/settings_provider.dart';
 import 'package:take_personal_note/services/task_provider.dart';
 import 'package:take_personal_note/theme/app_colors.dart';
 import 'package:take_personal_note/utils/drive_sync_utils.dart';
+import 'package:take_personal_note/widgets/app_snack_bar.dart';
 import 'package:take_personal_note/widgets/sheet_safe_area.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -225,9 +226,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       body: 'If you see this, notifications are correctly configured!',
                     );
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Test notification sent!')),
-                      );
+                      AppSnackBar.success(context, 'Test notification sent!');
                     }
                   },
                 ),

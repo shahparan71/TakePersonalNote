@@ -4,6 +4,7 @@ import 'package:take_personal_note/services/folder_provider.dart';
 import 'package:take_personal_note/services/google_drive_sync_service.dart';
 import 'package:take_personal_note/services/note_provider.dart';
 import 'package:take_personal_note/services/task_provider.dart';
+import 'package:take_personal_note/widgets/app_snack_bar.dart';
 
 
 bool shouldShowLocalBackupBanner({
@@ -28,8 +29,11 @@ Future<void> applyDriveSyncResult(BuildContext context, GoogleDriveSyncResult re
 }
 
 void showDriveSyncSnackBar(BuildContext context, GoogleDriveSyncResult result) {
-  if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result.message)));
+  AppSnackBar.show(
+    context,
+    message: result.message,
+    type: result.success ? AppSnackBarType.success : AppSnackBarType.error,
+  );
 }
 
 Future<void> confirmFetchFromDrive(BuildContext context, {required VoidCallback onConfirm}) {

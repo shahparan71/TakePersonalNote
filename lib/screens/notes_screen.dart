@@ -12,6 +12,7 @@ import 'package:take_personal_note/services/preference_service.dart';
 import 'package:take_personal_note/theme/app_colors.dart';
 import 'package:take_personal_note/utils/date_utils.dart';
 import 'package:take_personal_note/utils/note_utils.dart';
+import 'package:take_personal_note/widgets/app_snack_bar.dart';
 import 'package:take_personal_note/widgets/delete_animation_dialog.dart';
 import 'package:take_personal_note/widgets/design_widgets.dart';
 import 'package:take_personal_note/widgets/sheet_safe_area.dart';
@@ -294,8 +295,9 @@ class _NotesScreenState extends State<NotesScreen> {
 
     final folders = Provider.of<FolderProvider>(context, listen: false);
     if (folders.folders.contains(newName)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.folderAlreadyExists)),
+      AppSnackBar.warning(
+        context,
+        AppLocalizations.of(context)!.folderAlreadyExists,
       );
       return false;
     }
@@ -311,8 +313,9 @@ class _NotesScreenState extends State<NotesScreen> {
     } on Exception catch (error) {
       debugPrint('Failed to rename folder "$folder": $error');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.folderUpdateFailed)),
+        AppSnackBar.error(
+          context,
+          AppLocalizations.of(context)!.folderUpdateFailed,
         );
       }
       return false;
@@ -323,6 +326,7 @@ class _NotesScreenState extends State<NotesScreen> {
     final noteProvider = Provider.of<NoteProvider>(context, listen: false);
     final folderProvider = Provider.of<FolderProvider>(context, listen: false);
     final messenger = ScaffoldMessenger.of(context);
+    final palette = context.appColors;
     final failureMessage = AppLocalizations.of(context)!.folderUpdateFailed;
     try {
       await noteProvider.clearCategoryFromNotes(folder);
@@ -334,7 +338,12 @@ class _NotesScreenState extends State<NotesScreen> {
     } on Exception catch (error) {
       debugPrint('Failed to delete folder "$folder": $error');
       if (!mounted) return false;
-      messenger.showSnackBar(SnackBar(content: Text(failureMessage)));
+      AppSnackBar.showWithMessenger(
+        messenger,
+        message: failureMessage,
+        type: AppSnackBarType.error,
+        palette: palette,
+      );
       return false;
     }
   }
@@ -642,14 +651,11 @@ class _NotesScreenState extends State<NotesScreen> {
         if (value == 'archive') {
           await provider.archiveNote(note);
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: const Text('Note archived'),
-                action: SnackBarAction(
-                  label: 'Undo',
-                  onPressed: () => provider.unarchiveNote(note),
-                ),
-              ),
+            AppSnackBar.success(
+              context,
+              'Note archived',
+              actionLabel: 'Undo',
+              onAction: () => provider.unarchiveNote(note),
             );
           }
         } else if (value == 'move') {
@@ -661,14 +667,11 @@ class _NotesScreenState extends State<NotesScreen> {
           await provider.hideNote(note);
           _refreshNotes();
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: const Text('Note hidden. Tap the hidden icon in the app bar to view it.'),
-                action: SnackBarAction(
-                  label: 'View',
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.hiddenNotes).then((_) => _refreshNotes()),
-                ),
-              ),
+            AppSnackBar.info(
+              context,
+              'Note hidden. Tap the hidden icon in the app bar to view it.',
+              actionLabel: 'View',
+              onAction: () => Navigator.pushNamed(context, AppRoutes.hiddenNotes).then((_) => _refreshNotes()),
             );
           }
         } else if (value == 'delete') {
@@ -699,20 +702,13 @@ class _NotesScreenState extends State<NotesScreen> {
               onDelete: () => provider.trashNote(note),
             );
             if (mounted) {
-              final snackBarController = ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(l10n.noteDeleted),
-                  duration: const Duration(seconds: 2),
-                  dismissDirection: DismissDirection.horizontal,
-                  action: SnackBarAction(
-                    label: 'Undo',
-                    onPressed: () => provider.restoreNote(note),
-                  ),
-                ),
+              AppSnackBar.show(
+                context,
+                message: l10n.noteDeleted,
+                duration: const Duration(seconds: 2),
+                actionLabel: 'Undo',
+                onAction: () => provider.restoreNote(note),
               );
-              Future.delayed(const Duration(seconds: 2), () {
-                snackBarController.close();
-              });
             }
           }
         }
@@ -1103,18 +1099,13 @@ class _NotesScreenState extends State<NotesScreen> {
     }
     _exitSelectionMode();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          notes.length == 1
-              ? 'Note hidden. Tap the hidden icon in the app bar to view it.'
-              : '${notes.length} notes hidden. Tap the hidden icon in the app bar to view them.',
-        ),
-        action: SnackBarAction(
-          label: 'View',
-          onPressed: () => Navigator.pushNamed(context, AppRoutes.hiddenNotes).then((_) => _refreshNotes()),
-        ),
-      ),
+    AppSnackBar.info(
+      context,
+      notes.length == 1
+          ? 'Note hidden. Tap the hidden icon in the app bar to view it.'
+          : '${notes.length} notes hidden. Tap the hidden icon in the app bar to view them.',
+      actionLabel: 'View',
+      onAction: () => Navigator.pushNamed(context, AppRoutes.hiddenNotes).then((_) => _refreshNotes()),
     );
   }
 
@@ -1148,18 +1139,15 @@ class _NotesScreenState extends State<NotesScreen> {
     );
     _exitSelectionMode();
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(count > 1 ? l10n.notesDeleted : l10n.noteDeleted),
-          action: SnackBarAction(
-            label: 'Undo',
-            onPressed: () {
-              for (final note in selectedNotes) {
-                provider.restoreNote(note);
-              }
-            },
-          ),
-        ),
+      AppSnackBar.show(
+        context,
+        message: count > 1 ? l10n.notesDeleted : l10n.noteDeleted,
+        actionLabel: 'Undo',
+        onAction: () {
+          for (final note in selectedNotes) {
+            provider.restoreNote(note);
+          }
+        },
       );
     }
   }

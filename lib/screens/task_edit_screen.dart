@@ -9,6 +9,7 @@ import '../models/task.dart';
 import '../services/task_provider.dart';
 import '../services/notification_service.dart';
 import '../theme/app_colors.dart';
+import '../widgets/app_snack_bar.dart';
 import '../widgets/design_widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/date_utils.dart';
@@ -488,8 +489,11 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
     } else {
       message = 'Failed to schedule reminder';
     }
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    AppSnackBar.show(
+      context,
+      message: message,
+      type: success ? AppSnackBarType.success : AppSnackBarType.warning,
+    );
   }
 
   // -------------------------------------------------------------------------
@@ -956,10 +960,10 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
                 constraints: const BoxConstraints(),
                 onPressed: () {
                   Clipboard.setData(ClipboardData(text: url));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                        content: Text('URL copied'),
-                        duration: Duration(seconds: 1)),
+                  AppSnackBar.success(
+                    context,
+                    'URL copied',
+                    duration: const Duration(seconds: 1),
                   );
                 },
               ),

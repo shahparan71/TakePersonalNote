@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:take_personal_note/services/task_provider.dart';
 import 'package:take_personal_note/utils/date_utils.dart';
 import 'package:take_personal_note/utils/task_checklist_utils.dart';
+import 'package:take_personal_note/widgets/app_snack_bar.dart';
 import 'package:take_personal_note/widgets/delete_animation_dialog.dart';
 import 'package:take_personal_note/widgets/sheet_safe_area.dart';
 import 'package:take_personal_note/widgets/design_widgets.dart';
@@ -280,10 +281,9 @@ class _TasksScreenState extends State<TasksScreen> {
       _selectedTaskIds.clear();
     });
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(count > 1 ? l10n.tasksDeleted : l10n.taskDeleted),
-        ),
+      AppSnackBar.show(
+        context,
+        message: count > 1 ? l10n.tasksDeleted : l10n.taskDeleted,
       );
     }
   }
